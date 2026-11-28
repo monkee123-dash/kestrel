@@ -7,6 +7,8 @@ interface Props {
   health: Health | null;
   initial: Report | null;
   onConsumeInitial: () => void;
+  prefill?: string | null;
+  onConsumePrefill?: () => void;
 }
 
 const EXAMPLES = [
@@ -23,7 +25,7 @@ function guessKind(text: string): string | null {
   return null;
 }
 
-export function CheckView({ health, initial, onConsumeInitial }: Props) {
+export function CheckView({ health, initial, onConsumeInitial, prefill, onConsumePrefill }: Props) {
   const [target, setTarget] = useState("");
   const [chain, setChain] = useState("1");
   const [report, setReport] = useState<Report | null>(null);
@@ -43,6 +45,14 @@ export function CheckView({ health, initial, onConsumeInitial }: Props) {
       onConsumeInitial();
     }
   }, [initial, onConsumeInitial]);
+
+  useEffect(() => {
+    if (prefill) {
+      setTarget(prefill);
+      void run(prefill);
+      onConsumePrefill?.();
+    }
+  }, [prefill]);
 
   const kind = guessKind(target);
 

@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 KEYRING_SERVICE = "kestrel"
-SECRET_NAMES = ("goplus", "etherscan")
+SECRET_NAMES = ("goplus", "etherscan", "github", "superteam")
 
 
 def data_dir() -> Path:
@@ -31,11 +31,12 @@ def data_dir() -> Path:
 @dataclass
 class Settings:
     default_chain: str = "1"
-    watched_wallets: list[str] = field(default_factory=list)
+    wallet: str = ""  # one public address; Kestrel never needs a private key
+    skills: list[str] = field(default_factory=list)
 
     @classmethod
-    def load(cls) -> Settings:
-        path = data_dir() / "settings.json"
+    def load(cls, home: Path | None = None) -> Settings:
+        path = (home or data_dir()) / "settings.json"
         try:
             raw = json.loads(path.read_text())
         except (OSError, ValueError):
@@ -43,8 +44,8 @@ class Settings:
         known = {k: v for k, v in raw.items() if k in cls.__dataclass_fields__}
         return cls(**known)
 
-    def save(self) -> None:
-        path = data_dir() / "settings.json"
+    def save(self, home: Path | None = None) -> None:
+        path = (home or data_dir()) / "settings.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(asdict(self), indent=2))
 

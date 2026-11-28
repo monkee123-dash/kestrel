@@ -26,4 +26,4 @@ async def test_mcp_tools_are_registered() -> None:
     from kestrel.mcp_server import server
 
     names = {t.name for t in await server.list_tools()}
-    assert {"shield_check", "shield_approvals", "shield_supported_chains"} <= names
+    assert {"shield_check", "shield_approvals", "shield_supported_chains", "bounties_find", "airdrops_scout"} <= names

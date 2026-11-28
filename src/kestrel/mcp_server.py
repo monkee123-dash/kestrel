@@ -76,6 +76,52 @@ async def shield_approvals(owner: str, chain_id: str = "1") -> dict[str, Any]:
     }
 
 
+@server.tool(name="bounties_find", title="Find bounties and gigs")
+async def bounties_find(skills: list[str] | None = None, limit: int = 10) -> dict[str, Any]:
+    """Find open crypto bounties and gigs, ranked by value per competitor and skill match.
+
+    Args:
+        skills: Any of writing, design, video, frontend, backend, solidity, rust, security, data, community.
+            Defaults to the user's saved profile.
+        limit: How many listings to return (max 30).
+    """
+    from kestrel.bounties.service import BountyRadar
+    from kestrel.config import Settings
+
+    client = make_client()
+    try:
+        result = await BountyRadar(client, get_secret("superteam"), get_secret("github")).run(skills or Settings.load().skills)
+    finally:
+        await client.aclose()
+    data = result.model_dump(mode="json")
+    data["listings"] = data["listings"][: max(1, min(limit, 30))]
+    data["note"] = "Help the user choose and prepare. They review and submit their own work; never submit for them."
+    return data
+
+
+@server.tool(name="airdrops_scout", title="Research tokenless protocols")
+async def airdrops_scout(limit: int = 15) -> dict[str, Any]:
+    """List DeFi protocols with no token yet, ranked by public signals, with the reasons for each rank.
+
+    Args:
+        limit: How many protocols to return (max 50).
+    """
+    from kestrel.airdrops.scout import ELIGIBILITY_LESSONS, AirdropScout
+
+    client = make_client()
+    try:
+        protocols = await AirdropScout(client).protocols()
+    except SourceUnavailable as exc:
+        return {"error": str(exc)}
+    finally:
+        await client.aclose()
+    return {
+        "protocols": [p.model_dump(mode="json") for p in protocols[: max(1, min(limit, 50))]],
+        "lessons_from_past_airdrops": ELIGIBILITY_LESSONS,
+        "note": "Nobody can predict airdrops. Present this as a research list, recommend single-wallet genuine use, and never suggest multi-wallet farming.",
+    }
+
+
 @server.tool(name="shield_supported_chains", title="List supported chains")
 def shield_supported_chains() -> dict[str, str]:
     """Return the chain ids Kestrel Shield supports and their names."""

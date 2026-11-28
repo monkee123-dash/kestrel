@@ -15,9 +15,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from kestrel import __version__
+from kestrel.airdrops.scout import ELIGIBILITY_LESSONS, AirdropScout
+from kestrel.bounties.models import SKILLS
+from kestrel.bounties.rank import checklist
+from kestrel.bounties.service import BountyRadar, RadarResult
 from kestrel.config import Settings, data_dir, get_secret
-from kestrel.db import History
-from kestrel.shield.engine import InvalidTarget, Shield
+from kestrel.db import History, Watchlist
+from kestrel.shield.engine import ADDRESS_RE, InvalidTarget, Shield
 from kestrel.shield.onchain import Approval, revoke_link
 from kestrel.shield.sources import CHAINS, SourceUnavailable, make_client
 
@@ -27,6 +31,23 @@ WEB_DIR = Path(__file__).parent / "web"
 class CheckRequest(BaseModel):
     target: str = Field(min_length=1, max_length=200_000)
     chain_id: str = "1"
+
+
+class Profile(BaseModel):
+    wallet: str = ""
+    skills: list[str] = Field(default_factory=list)
+    default_chain: str = "1"
+
+
+class WatchItem(BaseModel):
+    slug: str = Field(min_length=1, max_length=200)
+    name: str = Field(min_length=1, max_length=200)
+    url: str = Field(default="", max_length=500)
+
+
+class WatchUpdate(BaseModel):
+    notes: str | None = Field(default=None, max_length=5000)
+    last_used: str | None = Field(default=None, max_length=10)
 
 
 class ApprovalsResponse(BaseModel):
@@ -49,6 +70,9 @@ def create_app(home: Path | None = None) -> FastAPI:
             etherscan_key=get_secret("etherscan"),
         )
         app.state.history = History(base / "kestrel.db")
+        app.state.watchlist = Watchlist(base / "kestrel.db")
+        app.state.radar = BountyRadar(client, superteam_key=get_secret("superteam"), github_token=get_secret("github"))
+        app.state.scout = AirdropScout(client)
         try:
             yield
         finally:
@@ -67,9 +91,9 @@ def create_app(home: Path | None = None) -> FastAPI:
     async def health() -> dict[str, Any]:
         return {
             "version": __version__,
-            "keys": {"goplus": bool(get_secret("goplus")), "etherscan": bool(get_secret("etherscan"))},
+            "keys": {name: bool(get_secret(name)) for name in ("goplus", "etherscan", "github", "superteam")},
             "chains": CHAINS,
-            "default_chain": Settings.load().default_chain,
+            "default_chain": Settings.load(base).default_chain,
         }
 
     @app.post("/api/check")
@@ -102,6 +126,98 @@ def create_app(home: Path | None = None) -> FastAPI:
     async def clear_history(request: Request) -> dict[str, bool]:
         request.app.state.history.clear()
         return {"ok": True}
+
+    @app.get("/api/profile", response_model=Profile)
+    async def get_profile() -> Profile:
+        s = Settings.load(base)
+        return Profile(wallet=s.wallet, skills=s.skills, default_chain=s.default_chain)
+
+    @app.put("/api/profile", response_model=Profile)
+    async def put_profile(p: Profile) -> Profile:
+        wallet = p.wallet.strip()
+        if wallet and not ADDRESS_RE.match(wallet):
+            raise InvalidTarget("That isn't a public 0x wallet address. Kestrel never needs a private key or seed phrase.")
+        if p.default_chain not in CHAINS:
+            raise InvalidTarget("Unsupported chain.")
+        skills = [k for k in p.skills if k in SKILLS]
+        Settings(default_chain=p.default_chain, wallet=wallet, skills=skills).save(base)
+        return Profile(wallet=wallet, skills=skills, default_chain=p.default_chain)
+
+    @app.get("/api/skills")
+    async def skills() -> dict[str, str]:
+        return SKILLS
+
+    @app.get("/api/bounties")
+    async def bounties(request: Request, refresh: bool = False) -> dict[str, Any]:
+        result: RadarResult = await request.app.state.radar.run(Settings.load(base).skills, refresh=refresh)
+        return result.model_dump(mode="json")
+
+    @app.get("/api/bounties/checklist/{kind}")
+    async def bounty_checklist(kind: str) -> list[str]:
+        return checklist(kind)
+
+    @app.get("/api/airdrops")
+    async def airdrops(request: Request, refresh: bool = False, limit: int = 60) -> dict[str, Any]:
+        watched = {w["slug"] for w in request.app.state.watchlist.all()}
+        try:
+            protocols = await request.app.state.scout.protocols(refresh=refresh)
+            source = {"name": "DefiLlama protocols", "ran": True, "note": f"{len(protocols)} tokenless protocols over $1M TVL"}
+        except SourceUnavailable as exc:
+            protocols = []
+            source = {"name": "DefiLlama protocols", "ran": False, "note": str(exc)}
+        top = [{**p.model_dump(mode="json"), "watched": p.slug in watched} for p in protocols[: max(1, min(limit, 300))]]
+        return {"protocols": top, "source": source, "lessons": ELIGIBILITY_LESSONS}
+
+    @app.get("/api/watchlist")
+    async def watchlist(request: Request) -> list[dict[str, Any]]:
+        rows: list[dict[str, Any]] = request.app.state.watchlist.all()
+        return rows
+
+    @app.post("/api/watchlist")
+    async def watch(item: WatchItem, request: Request) -> dict[str, bool]:
+        request.app.state.watchlist.add(item.slug, item.name, item.url)
+        return {"ok": True}
+
+    @app.patch("/api/watchlist/{slug}")
+    async def update_watch(slug: str, upd: WatchUpdate, request: Request) -> dict[str, bool]:
+        if not request.app.state.watchlist.update(slug, notes=upd.notes, last_used=upd.last_used):
+            raise HTTPException(status_code=404, detail="Not on your watchlist")
+        return {"ok": True}
+
+    @app.delete("/api/watchlist/{slug}")
+    async def unwatch(slug: str, request: Request) -> dict[str, bool]:
+        request.app.state.watchlist.remove(slug)
+        return {"ok": True}
+
+    @app.get("/api/today")
+    async def today(request: Request) -> dict[str, Any]:
+        """A short list of things worth the user's time this week. Each part fails on its own."""
+        prof = Settings.load(base)
+        out: dict[str, Any] = {"profile_complete": bool(prof.skills), "wallet": prof.wallet}
+        radar = await request.app.state.radar.run(prof.skills)
+        out["bounties"] = [b.model_dump(mode="json") for b in radar.listings if not prof.skills or b.matched_skills][:3]
+        out["bounty_sources"] = [s.model_dump() for s in radar.sources]
+        watched = {w["slug"] for w in request.app.state.watchlist.all()}
+        try:
+            protocols = await request.app.state.scout.protocols()
+            out["protocols"] = [p.model_dump(mode="json") for p in protocols if p.slug not in watched][:3]
+        except SourceUnavailable as exc:
+            out["protocols"] = []
+            out["protocols_error"] = str(exc)
+        out["watchlist"] = request.app.state.watchlist.all()[:5]
+        out["approvals"] = None
+        if prof.wallet:
+            try:
+                items = await request.app.state.shield.approvals(prof.wallet, prof.default_chain)
+                out["approvals"] = {
+                    "total": len(items),
+                    "risky": sum(1 for a in items if a.risk.value != "info"),
+                    "danger": sum(1 for a in items if a.risk.value == "danger"),
+                    "chain_id": prof.default_chain,
+                }
+            except (SourceUnavailable, InvalidTarget) as exc:
+                out["approvals_error"] = str(exc)
+        return out
 
     if (WEB_DIR / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")

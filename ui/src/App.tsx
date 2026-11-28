@@ -4,11 +4,17 @@ import { CheckView } from "./views/CheckView";
 import { ApprovalsView } from "./views/ApprovalsView";
 import { HistoryView } from "./views/HistoryView";
 import { SetupView } from "./views/SetupView";
+import { TodayView } from "./views/TodayView";
+import { BountiesView } from "./views/BountiesView";
+import { AirdropsView } from "./views/AirdropsView";
 
-type Tab = "check" | "approvals" | "history" | "setup";
+type Tab = "today" | "check" | "bounties" | "airdrops" | "approvals" | "history" | "setup";
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: "today", label: "This week" },
   { id: "check", label: "Check" },
+  { id: "bounties", label: "Bounties" },
+  { id: "airdrops", label: "Airdrops" },
   { id: "approvals", label: "Approvals" },
   { id: "history", label: "History" },
   { id: "setup", label: "Setup" },
@@ -25,11 +31,12 @@ function Mark() {
 export function App() {
   const [tab, setTab] = useState<Tab>(() => {
     const hash = window.location.hash.slice(1) as Tab;
-    return TABS.some((t) => t.id === hash) ? hash : "check";
+    return TABS.some((t) => t.id === hash) ? hash : "today";
   });
   const [health, setHealth] = useState<Health | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Report | null>(null);
+  const [prefill, setPrefill] = useState<string | null>(null);
 
   useEffect(() => {
     const onHash = () => {
@@ -83,8 +90,24 @@ export function App() {
             {engineError}
           </div>
         )}
+        {tab === "today" && <TodayView go={go} />}
         {tab === "check" && (
-          <CheckView health={health} initial={reopened} onConsumeInitial={() => setReopened(null)} />
+          <CheckView
+            health={health}
+            initial={reopened}
+            onConsumeInitial={() => setReopened(null)}
+            prefill={prefill}
+            onConsumePrefill={() => setPrefill(null)}
+          />
+        )}
+        {tab === "bounties" && <BountiesView />}
+        {tab === "airdrops" && (
+          <AirdropsView
+            onCheck={(url) => {
+              setPrefill(url);
+              go("check");
+            }}
+          />
         )}
         {tab === "approvals" && <ApprovalsView health={health} />}
         {tab === "history" && (

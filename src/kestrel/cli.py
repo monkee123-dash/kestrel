@@ -91,6 +91,65 @@ async def _approvals(owner: str, chain: str) -> int:
     return 2 if any(a.risk is Severity.DANGER for a in items) else 0
 
 
+async def _bounties(skills: list[str], limit: int) -> int:
+    from kestrel.bounties.service import BountyRadar
+
+    client = make_client()
+    try:
+        result = await BountyRadar(client, get_secret("superteam"), get_secret("github")).run(skills)
+    finally:
+        await client.aclose()
+    for src in result.sources:
+        mark = _c("✓", "safe") if src.ran else _c("–", "unknown")
+        print(f"{mark} {src.name} {_c('(' + src.note + ')', 'dim')}")
+    print()
+    for item in result.listings[:limit]:
+        print(f"{_c(item.title, 'bold')}  {_c(item.reward_text, 'safe')}")
+        print(f"  {item.source} · {item.sponsor}" if item.sponsor else f"  {item.source}")
+        for reason in item.reasons:
+            print(f"  {_c(reason, 'dim')}")
+        print(f"  {item.url}\n")
+    if not result.listings:
+        print("No open listings found right now.")
+    return 0
+
+
+async def _airdrops(limit: int) -> int:
+    from kestrel.airdrops.scout import AirdropScout
+
+    client = make_client()
+    try:
+        protocols = await AirdropScout(client).protocols()
+    finally:
+        await client.aclose()
+    print(_c("Tokenless protocols ranked by public signals. No one can predict airdrops; this is a research list.", "dim"))
+    print()
+    for p in protocols[:limit]:
+        print(f"{_c(p.name, 'bold')}  {p.category}  score {p.score:g}")
+        print(f"  {_c('; '.join(p.reasons), 'dim')}")
+        if p.url:
+            print(f"  {p.url}")
+    return 0
+
+
+async def _superteam_connect(name: str) -> int:
+    from kestrel.bounties.sources import Superteam
+
+    client = make_client()
+    try:
+        info = await Superteam(client).register_agent(name)
+    finally:
+        await client.aclose()
+    if not info.get("apiKey"):
+        print("Superteam didn't return a key. Try again later.", file=sys.stderr)
+        return 69
+    set_secret("superteam", info["apiKey"])
+    print(f"Registered Superteam Earn agent {info['username']!r}. The key is saved in your OS keychain.")
+    print(f"Claim code: {info['claimCode']}")
+    print("Keep the claim code private. You'll use it on Superteam Earn to link this agent to your account for payouts.")
+    return 0
+
+
 def _serve(port: int, open_browser: bool) -> int:
     import uvicorn
 
@@ -126,6 +185,17 @@ def main(argv: list[str] | None = None) -> int:
     p_keys.add_argument("action", choices=["set", "status"])
     p_keys.add_argument("name", nargs="?", choices=SECRET_NAMES)
 
+    p_b = sub.add_parser("bounties", help="Find open bounties and gigs ranked for your skills")
+    p_b.add_argument("--skills", default="", help="Comma-separated, e.g. writing,frontend (default: your saved profile)")
+    p_b.add_argument("--limit", type=int, default=10)
+
+    p_a = sub.add_parser("airdrops", help="Research tokenless protocols ranked by public signals")
+    p_a.add_argument("--limit", type=int, default=15)
+
+    p_st = sub.add_parser("superteam", help="Connect a Superteam Earn agent to see agent-eligible listings")
+    p_st.add_argument("action", choices=["connect"])
+    p_st.add_argument("--name", default="Kestrel Radar")
+
     sub.add_parser("mcp", help="Run as an MCP server for Claude Desktop or Claude Code")
 
     args = parser.parse_args(argv)
@@ -138,6 +208,15 @@ def main(argv: list[str] | None = None) -> int:
                 with open(target, encoding="utf-8") as fh:
                     target = fh.read()
             return asyncio.run(_check(target, args.chain, args.json))
+        if args.cmd == "bounties":
+            from kestrel.config import Settings
+
+            skills = [x.strip() for x in args.skills.split(",") if x.strip()] or Settings.load().skills
+            return asyncio.run(_bounties(skills, args.limit))
+        if args.cmd == "airdrops":
+            return asyncio.run(_airdrops(args.limit))
+        if args.cmd == "superteam":
+            return asyncio.run(_superteam_connect(args.name))
         if args.cmd == "approvals":
             return asyncio.run(_approvals(args.owner, args.chain))
         if args.cmd == "keys":
