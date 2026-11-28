@@ -1,0 +1,31 @@
+# Security
+
+## What leaves your computer
+
+Kestrel runs locally. The only network requests it makes are lookups of what you ask it
+to check:
+
+| Request | Sent to | What's sent |
+| --- | --- | --- |
+| Link checks | GoPlus (`api.gopluslabs.io`) | The link you pasted |
+| Scam domain list | GitHub (`raw.githubusercontent.com`) | Nothing about you; the list is downloaded once a day |
+| Token and address checks | GoPlus | The address and chain id |
+| Approvals | GoPlus | The public wallet address and chain id |
+| Source scan (optional) | Etherscan (`api.etherscan.io`) | The contract address and your Etherscan key |
+
+Pasted source code is scanned on your machine and never uploaded. Check history is kept
+in a local SQLite file in your user data folder. There is no Kestrel server, account or
+analytics.
+
+## What Kestrel never does
+
+- Ask for, read or store a seed phrase or private key.
+- Sign, send or approve transactions. The MCP tools are read-only for the same reason.
+- Listen on anything but `127.0.0.1`. The local API also rejects requests whose Host
+  header isn't `127.0.0.1` or `localhost`, which blocks DNS-rebinding attacks from web
+  pages.
+
+## Reporting a vulnerability
+
+Please report security issues privately through GitHub's "Report a vulnerability"
+button on this repository rather than in a public issue. Include steps to reproduce.

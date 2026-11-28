@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import { api, type Health, type Report } from "./api";
+import { CheckView } from "./views/CheckView";
+import { ApprovalsView } from "./views/ApprovalsView";
+import { HistoryView } from "./views/HistoryView";
+import { SetupView } from "./views/SetupView";
+
+type Tab = "check" | "approvals" | "history" | "setup";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "check", label: "Check" },
+  { id: "approvals", label: "Approvals" },
+  { id: "history", label: "History" },
+  { id: "setup", label: "Setup" },
+];
+
+function Mark() {
+  return (
+    <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 18c5-1 8.5-4.5 13-10 4.5 5.5 8 9 13 10-5 0-8.5 1.5-13 7-4.5-5.5-8-7-13-7z" />
+    </svg>
+  );
+}
+
+export function App() {
+  const [tab, setTab] = useState<Tab>(() => {
+    const hash = window.location.hash.slice(1) as Tab;
+    return TABS.some((t) => t.id === hash) ? hash : "check";
+  });
+  const [health, setHealth] = useState<Health | null>(null);
+  const [engineError, setEngineError] = useState<string | null>(null);
+  const [reopened, setReopened] = useState<Report | null>(null);
+
+  useEffect(() => {
+    const onHash = () => {
+      const hash = window.location.hash.slice(1) as Tab;
+      if (TABS.some((t) => t.id === hash)) setTab(hash);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    api
+      .health()
+      .then(setHealth)
+      .catch((e: Error) => setEngineError(e.message));
+  }, []);
+
+  const go = (next: Tab) => {
+    setTab(next);
+    window.history.replaceState(null, "", `#${next}`);
+  };
+
+  return (
+    <div className="shell">
+      <header className="rail">
+        <div className="brand">
+          <Mark />
+          <span>Kestrel</span>
+        </div>
+        <nav aria-label="Main">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className="nav-item"
+              aria-current={tab === t.id ? "page" : undefined}
+              onClick={() => go(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <p className="rail-note">
+          Kestrel never needs your seed phrase or private key. Anything that asks for one is a scam.
+        </p>
+        {health && <p className="rail-version">Version {health.version}</p>}
+      </header>
+
+      <main className="main">
+        {engineError && (
+          <div className="banner" role="alert">
+            {engineError}
+          </div>
+        )}
+        {tab === "check" && (
+          <CheckView health={health} initial={reopened} onConsumeInitial={() => setReopened(null)} />
+        )}
+        {tab === "approvals" && <ApprovalsView health={health} />}
+        {tab === "history" && (
+          <HistoryView
+            onOpen={(r) => {
+              setReopened(r);
+              go("check");
+            }}
+          />
+        )}
+        {tab === "setup" && <SetupView health={health} />}
+      </main>
+    </div>
+  );
+}

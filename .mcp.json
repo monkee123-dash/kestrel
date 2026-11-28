@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kestrel": {
+      "command": "kestrel",
+      "args": ["mcp"]
+    }
+  }
+}

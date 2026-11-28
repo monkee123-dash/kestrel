@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kestrel-shield"
+version = "0.1.0"
+description = "Local-first crypto safety checks: scam links, risky tokens and contracts, and wallet approvals."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "httpx>=0.27",
+  "pydantic>=2.7",
+  "keyring>=25",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "respx>=0.21", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+kestrel = "kestrel.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kestrel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # long user-facing strings are clearer unbroken; the formatter handles code
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["kestrel"]
+mypy_path = "src"
