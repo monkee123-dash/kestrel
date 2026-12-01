@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 (unreleased)
+
+Paper trading, a tax log for Australians, and Kestrel Pro.
+
+- Paper Desk: practise trading with paper money against live public prices. Market orders walk the real order book, so fills include slippage, partial fills and the venue's fees, lot sizes and minimums. Limit orders rest until the price trades through them.
+- Risk engine: fixed rules, not an AI, approve every order. Every buy needs a stop, and its size is set so a stop-out loses at most 0.5% of the account (adjustable up to 1%). Caps on one coin and on total exposure, a daily loss stop and a drawdown stop. Spot only: no shorting, borrowing or leverage.
+- Strategies and bots: trend follow (free), breakout and buy-the-dip (Pro). A bot acts once per closed candle through the same risk engine.
+- Backtester: replays the same strategy and risk code on past candles, filling at the next open with spread and market impact. Shows the return next to just holding, worst drop, fees and a typical 30-day range.
+- Live trading stays locked. The Paper Desk shows the conditions it would need, including a legal review of Australian licensing.
+- Ledger: record crypto income, airdrops, buys, sells and swaps with the details the ATO asks for. AUD price look-up from Australian exchanges. Free CSV export of every entry.
+- Tax summary (Pro): each financial year's income and capital gains, first in first out, with the 12-month discount and losses carried forward, plus a CSV for your tax agent.
+- "Got paid? Log it in the ledger" on bounties and "Received an airdrop? Log it" on the watchlist.
+- Kestrel Pro: licence keys checked offline on your computer. Pro adds the extra strategies, up to five bots and the tax summary.
+- CLI: `kestrel paper`, `kestrel ledger`, `kestrel pro`. MCP (read-only): `paper_status`, `paper_backtest`, `ledger_summary`.
+
 ## 0.2.0 (unreleased)
 
 Bounties, airdrop research and a weekly digest.

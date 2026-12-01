@@ -518,6 +518,11 @@ class PaperDesk:
             "pro": self.is_pro(),
         }
 
+    async def quote(self, symbol: str) -> dict[str, Any]:
+        venue, *_ = self._require()
+        book = await self._market(venue).order_book(symbol)
+        return {"symbol": symbol, "bid": book.best_bid, "ask": book.best_ask, "mid": book.mid, "venue": VENUES[venue][0]}
+
     def events(self, limit: int = 50) -> list[dict[str, Any]]:
         with closing(self.store.connect()) as db:
             return [dict(r) for r in db.execute("SELECT * FROM paper_events ORDER BY id DESC LIMIT ?", (limit,)).fetchall()]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, type Health, type Report } from "./api";
 import { CheckView } from "./views/CheckView";
 import { ApprovalsView } from "./views/ApprovalsView";
@@ -7,14 +7,18 @@ import { SetupView } from "./views/SetupView";
 import { TodayView } from "./views/TodayView";
 import { BountiesView } from "./views/BountiesView";
 import { AirdropsView } from "./views/AirdropsView";
+import { PaperView } from "./views/PaperView";
+import { LedgerView, type LedgerPrefill } from "./views/LedgerView";
 
-type Tab = "today" | "check" | "bounties" | "airdrops" | "approvals" | "history" | "setup";
+type Tab = "today" | "check" | "bounties" | "airdrops" | "paper" | "ledger" | "approvals" | "history" | "setup";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "today", label: "This week" },
   { id: "check", label: "Check" },
   { id: "bounties", label: "Bounties" },
   { id: "airdrops", label: "Airdrops" },
+  { id: "paper", label: "Paper Desk" },
+  { id: "ledger", label: "Ledger" },
   { id: "approvals", label: "Approvals" },
   { id: "history", label: "History" },
   { id: "setup", label: "Setup" },
@@ -37,6 +41,8 @@ export function App() {
   const [engineError, setEngineError] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Report | null>(null);
   const [prefill, setPrefill] = useState<string | null>(null);
+  const [ledgerPrefill, setLedgerPrefill] = useState<LedgerPrefill | null>(null);
+  const consumeLedgerPrefill = useCallback(() => setLedgerPrefill(null), []);
 
   useEffect(() => {
     const onHash = () => {
@@ -100,15 +106,34 @@ export function App() {
             onConsumePrefill={() => setPrefill(null)}
           />
         )}
-        {tab === "bounties" && <BountiesView />}
+        {tab === "bounties" && (
+          <BountiesView
+            onLog={(item) => {
+              setLedgerPrefill({
+                kind: "income",
+                category: item.kind === "project" ? "freelance" : "bounty",
+                reason: `${item.source}: ${item.title}`.slice(0, 300),
+                counterparty: item.sponsor,
+                link: item.url,
+              });
+              go("ledger");
+            }}
+          />
+        )}
         {tab === "airdrops" && (
           <AirdropsView
             onCheck={(url) => {
               setPrefill(url);
               go("check");
             }}
+            onLog={(row) => {
+              setLedgerPrefill({ kind: "airdrop", reason: `Airdrop from ${row.name}`, counterparty: row.name, link: row.url });
+              go("ledger");
+            }}
           />
         )}
+        {tab === "paper" && <PaperView />}
+        {tab === "ledger" && <LedgerView prefill={ledgerPrefill} onConsumePrefill={consumeLedgerPrefill} />}
         {tab === "approvals" && <ApprovalsView health={health} />}
         {tab === "history" && (
           <HistoryView

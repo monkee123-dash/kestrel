@@ -72,11 +72,12 @@ def sign(licence: Licence, private_key: Any) -> str:
     return PREFIX + _b64e(payload) + "." + _b64e(private_key.sign(payload))
 
 
-def verify(key: str, public_keys: tuple[str, ...] = PUBLIC_KEYS) -> Licence:
+def verify(key: str, public_keys: tuple[str, ...] | None = None) -> Licence:
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
     key = "".join(key.split())
+    public_keys = PUBLIC_KEYS if public_keys is None else public_keys
     if not public_keys:
         raise LicenceError("This build of Kestrel can't check Pro keys yet. Pro goes on sale at launch.")
     if not key.startswith(PREFIX) or key.count(".") != 1:
@@ -104,7 +105,7 @@ def _path(home: Path) -> Path:
     return home / LICENCE_FILE
 
 
-def activate(home: Path, key: str, today: date | None = None, public_keys: tuple[str, ...] = PUBLIC_KEYS) -> Licence:
+def activate(home: Path, key: str, today: date | None = None, public_keys: tuple[str, ...] | None = None) -> Licence:
     licence = verify(key, public_keys)
     if not licence.active_on(today or date.today()):
         raise LicenceError(f"This key expired on {licence.expires}. Renewals come with a new key.")
@@ -119,7 +120,7 @@ def deactivate(home: Path) -> None:
     _path(home).unlink(missing_ok=True)
 
 
-def status(home: Path, today: date | None = None, public_keys: tuple[str, ...] = PUBLIC_KEYS) -> dict[str, Any]:
+def status(home: Path, today: date | None = None, public_keys: tuple[str, ...] | None = None) -> dict[str, Any]:
     today = today or date.today()
     base: dict[str, Any] = {
         "pro": False,

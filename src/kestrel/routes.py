@@ -125,6 +125,15 @@ def build_router(base: Path) -> APIRouter:
             raise _bad(exc) from exc
         return res.model_dump(mode="json")
 
+    @r.get("/paper/quote")
+    async def paper_quote(symbol: str, request: Request) -> dict[str, Any]:
+        try:
+            return await desk(request).quote(symbol)
+        except SourceUnavailable as exc:
+            raise _bad(exc, 503) from exc
+        except ValueError as exc:
+            raise _bad(exc) from exc
+
     @r.delete("/paper/orders/{order_id}")
     async def paper_cancel(order_id: int, request: Request) -> dict[str, bool]:
         return {"ok": desk(request).cancel(order_id)}
@@ -248,7 +257,7 @@ def build_router(base: Path) -> APIRouter:
         return PlainTextResponse(
             report_csv(y),
             media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="kestrel-tax-summary-{y.label}.csv"'},
+            headers={"Content-Disposition": f'attachment; filename="kestrel-tax-summary-FY{y.fy}.csv"'},
         )
 
     @r.get("/ledger-price")

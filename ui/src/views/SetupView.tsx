@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, type Health } from "../api";
 import { ProfileEditor } from "../components/ProfileEditor";
+import { ProPanel } from "../components/ProPanel";
 
 function KeyRow({ name, set, what, url }: { name: string; set: boolean; what: string; url: string }) {
   return (
@@ -38,6 +39,9 @@ export function SetupView({ health }: { health: Health | null }) {
       <h2 className="section-title">Your profile</h2>
       <ProfileEditor />
 
+      <h2 className="section-title">Kestrel Pro</h2>
+      <ProPanel />
+
       <h2 className="section-title">Optional keys</h2>
       <ul className="keys">
         <KeyRow
@@ -66,7 +70,8 @@ export function SetupView({ health }: { health: Health | null }) {
 
       <h2 className="section-title">Your data</h2>
       <p>
-        Check history lives in one file on this computer. Nothing is uploaded. Clearing it can't be undone.
+        Your checks, paper trades and ledger live in one file on this computer. Nothing is uploaded. Clearing check
+        history can't be undone; it doesn't touch the ledger.
       </p>
       <button
         className="secondary"

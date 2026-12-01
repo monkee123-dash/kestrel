@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kestrel-shield"
-version = "0.2.0"
-description = "Local-first crypto safety checks: scam links, risky tokens and contracts, and wallet approvals."
+version = "0.3.0"
+description = "Local-first crypto toolkit: scam checks, bounty and airdrop research, paper trading and an AUD tax log."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"

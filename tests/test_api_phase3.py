@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from kestrel.api import create_app
@@ -39,6 +40,8 @@ def test_paper_order_flow(tmp_path: Path) -> None:
         status = c.get("/api/paper").json()
         assert len(status["positions"]) == 1 and len(status["trades"]) == 1
         assert c.post("/api/paper/tick").status_code == 200
+        q = c.get("/api/paper/quote", params={"symbol": "BTC/AUD"}).json()
+        assert q["bid"] < q["mid"] < q["ask"]
         bad = c.post("/api/paper/orders", json={"symbol": "BTC/AUD", "side": "buy", "type": "limit", "stop_price": 1})
         assert bad.status_code == 422
 
@@ -82,3 +85,27 @@ def test_pro_status_and_bad_key(tmp_path: Path) -> None:
         assert s["pro"] is False and s["features"]
         assert c.post("/api/pro", json={"key": "KESTREL-PRO-nonsense.key"}).status_code == 422
         assert c.get("/api/health").json()["pro"] is False
+
+
+def test_pro_unlocks_the_tax_summary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import base64
+    from datetime import date
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from kestrel.pro import licence as lic
+
+    k = Ed25519PrivateKey.generate()
+    pub = base64.b64encode(k.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    monkeypatch.setattr(lic, "PUBLIC_KEYS", (pub,))
+    key = lic.sign(lic.Licence(id="t1", plan="founding", issued=date(2026, 1, 1)), k)
+    with client(tmp_path) as c:
+        assert c.post("/api/pro", json={"key": key}).json()["pro"] is True
+        base = {"date": "2025-08-01", "asset": "ETH", "amount": 1}
+        c.post("/api/ledger", json={**base, "kind": "buy", "aud_value": 4000})
+        c.post("/api/ledger", json={**base, "kind": "sell", "date": "2026-02-01", "aud_value": 4500})
+        report = c.get("/api/ledger/report/2026").json()
+        assert report["net_capital_gain"] == 500
+        assert "Net capital gain,500.00" in c.get("/api/ledger-report/2026.csv").text
+        assert c.post("/api/paper/backtest", json={"strategy": "breakout", "days": 30}).status_code == 200
