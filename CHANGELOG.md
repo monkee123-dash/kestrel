@@ -16,6 +16,7 @@ Paper trading, a tax log for Australians, and Kestrel Pro.
 - "Got paid? Log it in the ledger" on bounties and "Received an airdrop? Log it" on the watchlist.
 - Kestrel Pro: licence keys checked offline on your computer. Pro adds the extra strategies, up to five bots and the tax summary.
 - CLI: `kestrel paper`, `kestrel ledger`, `kestrel pro`. MCP (read-only): `paper_status`, `paper_backtest`, `ledger_summary`.
+- `kestrel doctor` checks that every live data source answers from your computer, each with its own time limit, and says which ones are blocked.
 
 ## 0.2.0 (unreleased)
 

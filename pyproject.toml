@@ -29,6 +29,9 @@ kestrel = "kestrel.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/kestrel"]
 
+[tool.hatch.build.targets.sdist]
+exclude = ["docs", "launch", "dist"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"

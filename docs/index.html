@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel: check before you sign</title>
+<meta name="description" content="A free, open-source app that runs on your own computer. Check a crypto link, token or contract for scam signs before you sign, practise trading with paper money, and keep an AUD tax log.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400; font-display: swap; src: url(fonts/schibsted-grotesk-400.woff2) format("woff2"); }
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 600; font-display: swap; src: url(fonts/schibsted-grotesk-600.woff2) format("woff2"); }
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 800; font-display: swap; src: url(fonts/schibsted-grotesk-800.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); }
+
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --ink: #16202b; --muted: #56636f; --line: #d3dae1;
+  --accent: #1d4e74; --accent-ink: #ffffff; --focus: #2f7bbf;
+  --danger: #b42318; --danger-wash: #fbeceb; --safe: #1e7a4c; --safe-wash: #e8f4ed;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11171d; --surface: #182029; --ink: #e6ebf0; --muted: #9aa7b3; --line: #2b3642;
+    --accent: #8cbbe3; --accent-ink: #0d1620; --focus: #8cbbe3;
+    --danger: #f08a80; --danger-wash: #3a1f1d; --safe: #7fcca2; --safe-wash: #18301f;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--ink); text-decoration: none; }
+.brand img { width: 22px; height: 22px; }
+nav.links { display: flex; gap: 20px; font-size: 15px; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover { color: var(--ink); }
+
+.hero { padding: 48px 0 32px; display: grid; gap: 40px; grid-template-columns: 1.05fr 1fr; align-items: center; }
+.hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; font-weight: 800; margin: 0 0 18px; letter-spacing: -0.01em; }
+.hero p.lede { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.note { font-size: 14px; color: var(--muted); margin-top: 14px; }
+.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(16,32,48,.08); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot.dark-only { display: none; }
+@media (prefers-color-scheme: dark) { .shot.light-only { display: none; } .shot.dark-only { display: block; } }
+
+.promise { margin: 24px 0 8px; padding: 16px 18px; border-radius: 10px; background: var(--danger-wash); color: var(--ink); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
+.promise strong { color: var(--danger); }
+
+section { padding: 48px 0; border-top: 1px solid var(--line); }
+section h2 { font-size: 30px; font-weight: 800; margin: 0 0 10px; line-height: 1.2; }
+section > .wrap > p.sub { color: var(--muted); max-width: 40em; margin: 0 0 28px; }
+.feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 36px; align-items: start; margin-bottom: 48px; }
+.feature:last-child { margin-bottom: 0; }
+.feature h3 { font-size: 22px; margin: 0 0 8px; }
+.feature p { margin: 0 0 12px; }
+.feature ul { margin: 0; padding-left: 20px; }
+.feature li { margin-bottom: 6px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin-bottom: 10px; }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+pre { font: 400 14.5px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; overflow-x: auto; margin: 0 0 12px; }
+code { font-family: var(--mono); font-size: .92em; }
+.muted { color: var(--muted); }
+
+.plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+.plan h3 { margin: 0 0 4px; font-size: 20px; }
+.plan .price { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+.plan .price b { font-size: 26px; color: var(--ink); font-weight: 800; }
+.plan ul { margin: 0; padding-left: 20px; }
+.plan li { margin-bottom: 6px; }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 10px 0 0; color: var(--muted); }
+
+footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
+footer p { margin: 0 0 8px; max-width: 52em; }
+
+@media (max-width: 820px) {
+  .hero, .feature { grid-template-columns: 1fr; gap: 24px; }
+  .grid3, .plans { grid-template-columns: 1fr; }
+  nav.links a.hide-sm { display: none; }
+  .hero { padding-top: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="favicon.svg" alt="">Kestrel</a>
+    <nav class="links" aria-label="Page">
+      <a class="hide-sm" href="#check">Check</a>
+      <a class="hide-sm" href="#paper">Paper Desk</a>
+      <a class="hide-sm" href="#ledger">Ledger</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/monkee123-dash/kestrel">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Check a crypto link before you sign anything.</h1>
+      <p class="lede">Kestrel is a free, open-source app that runs on your own computer. Paste a link, a token address or a contract, and it tells you in plain English whether it shows signs of a scam, what it found, and which checks couldn't run.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Install Kestrel</a>
+        <a class="btn" href="https://github.com/monkee123-dash/kestrel">Read the source</a>
+      </div>
+      <p class="note">Windows, macOS and Linux. Needs Python 3.11 or newer. No account, no sign-up.</p>
+    </div>
+    <div>
+      <div class="shot light-only"><img src="img/check-light.webp" width="1280" height="1127" alt="Kestrel's Check screen showing a Don't sign verdict for a lookalike airdrop link, with each finding listed and its source."></div>
+      <div class="shot dark-only"><img src="img/check-dark.webp" width="1280" height="1127" alt="The same Check screen in dark mode."></div>
+    </div>
+  </div>
+
+  <p class="promise"><strong>Kestrel never asks for your seed phrase or private key.</strong> Nothing legitimate ever does. If a site, app, "support agent" or airdrop asks for one, it's a scam.</p>
+</div>
+
+<section id="check">
+  <div class="wrap">
+    <h2>What it checks</h2>
+    <p class="sub">The verdict comes from fixed rules, not an AI's opinion. If no check could run, the answer is "Couldn't check", never a false all-clear.</p>
+    <div class="grid3">
+      <div class="card"><h3>Links</h3><p>Lookalike domains (including swapped letters and look-alike characters), claim bait, shorteners, raw IP addresses, and two public phishing databases.</p></div>
+      <div class="card"><h3>Tokens and contracts</h3><p>Honeypots, sell taxes, owner powers to mint, pause or blacklist, fake copies of real tokens, and addresses tied to theft.</p></div>
+      <div class="card"><h3>Contract source</h3><p>Fake claim functions that pull your tokens, approval-for-all in claims, signature permits, <code>delegatecall</code>, self-destruct and owner-controlled fees.</p></div>
+    </div>
+    <div class="feature" style="margin-top:40px">
+      <div>
+        <span class="tag">Approvals</span>
+        <h3>See every approval your wallet has granted</h3>
+        <p>Paste your public wallet address. Kestrel lists the token approvals you've given, riskiest first, with a link to revoke each one. It only ever reads public data.</p>
+      </div>
+      <div class="shot"><img src="img/approvals.webp" width="1280" height="900" loading="lazy" alt="The Approvals screen listing token approvals for a wallet, riskiest first."></div>
+    </div>
+  </div>
+</section>
+
+<section id="paper">
+  <div class="wrap">
+    <h2>Paper Desk</h2>
+    <p class="sub">Practise trading with paper money against live public prices from BTC Markets or another exchange you pick. It's simulated. Kestrel never asks for exchange API keys, so it can't trade, move or withdraw anything.</p>
+    <div class="feature">
+      <div>
+        <ul>
+          <li>Orders walk the exchange's real order book, so fills include slippage, partial fills, fees, lot sizes and minimum order values.</li>
+          <li>Every buy needs a stop. A fixed-rule risk engine sizes it so a stop-out loses at most 0.5% of the account, and pauses new buys after a 3% daily loss or a 15% drawdown.</li>
+          <li>Backtests run the same strategy and risk code over past candles, with spread and market impact added.</li>
+          <li>Live trading isn't part of Kestrel. Software that trades for you can need an Australian financial services licence, so that waits on a lawyer.</li>
+        </ul>
+        <p class="note">Past and simulated results don't predict real results. Many people who trade lose money.</p>
+      </div>
+      <div class="shot"><img src="img/paper.webp" width="1280" height="900" loading="lazy" alt="The Paper Desk with a simulated account value, equity chart, open positions and the order ticket."></div>
+    </div>
+  </div>
+</section>
+
+<section id="ledger">
+  <div class="wrap">
+    <h2>Ledger</h2>
+    <p class="sub">A record of crypto you earn, receive, buy and sell, valued in Australian dollars, with the details the ATO asks you to keep.</p>
+    <div class="feature">
+      <div>
+        <ul>
+          <li>Look up the AUD value on the day from an exchange's daily close, or type your own.</li>
+          <li>Log bounty pay and airdrops straight from the Bounties and Airdrops tabs.</li>
+          <li>Export every entry as CSV for your tax agent.</li>
+          <li>Pro adds a summary per financial year: income, capital gains (first in, first out, with the 12-month discount) and losses carried forward.</li>
+        </ul>
+        <p class="note">Estimates for your records, not tax advice.</p>
+      </div>
+      <div class="shot"><img src="img/ledger.webp" width="1280" height="1081" loading="lazy" alt="The Ledger screen with entries in Australian dollars and a financial-year summary."></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Also in the box</h2>
+    <div class="grid3">
+      <div class="card"><h3>Bounties</h3><p>Open paid crypto work from public boards, ranked by reward, competition and time left. You do the work and submit it yourself.</p></div>
+      <div class="card"><h3>Airdrop research</h3><p>Protocols with no token yet, with plain notes on what's known. One wallet, your own decisions. No farming tools.</p></div>
+      <div class="card"><h3>Works with Claude</h3><p>A local MCP server and a Claude Code plugin, so you can ask Claude to check a link with Kestrel's rules.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="sub">You need Python 3.11 or newer. Then:</p>
+<pre>pipx install kestrel-shield
+kestrel serve          # opens the app in your browser
+kestrel doctor         # checks every data source answers from your computer</pre>
+    <p class="muted">Prefer the terminal? <code>kestrel check https://example.com</code> works too. Everything is stored in a folder on your computer, and you can delete it any time.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Free, with an optional Pro</h2>
+    <p class="sub">The safety checks are free and always will be. Pro pays for the time it takes to keep Kestrel going.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price"><b>A$0</b></div>
+        <ul>
+          <li>Every link, token, contract and approval check</li>
+          <li>Bounties and airdrop research</li>
+          <li>Paper Desk with one strategy and one bot</li>
+          <li>Ledger entries and CSV export</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>Pro</h3>
+        <div class="price"><b>A$19</b> a month, or A$149 a year</div>
+        <ul>
+          <li>Breakout and buy-the-dip paper strategies</li>
+          <li>Up to five paper bots</li>
+          <li>Tax summary per financial year</li>
+          <li>Licence checked on your computer. Nothing is sent anywhere.</li>
+        </ul>
+        <p class="note">The first 100 founding licences are A$199, once, for life.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Does Kestrel see my wallet or my money?</summary><p>No. It never asks for a seed phrase, private key or exchange API key, and it can't sign or send anything. The Approvals tab reads your public address only, the same data anyone can see on a block explorer.</p></details>
+    <details><summary>What leaves my computer?</summary><p>Only requests to the public sources each feature uses. A link or address you check goes to the databases named in its result (such as GoPlus), prices come from the exchange you pick, and bounties come from public job boards. There's no analytics, no account and no tracking. The code is open, so you can check.</p></details>
+    <details><summary>Can it say something is safe when it isn't?</summary><p>Yes, no checker catches everything. Kestrel says what it checked and what it couldn't, and it never shows an all-clear when no check ran. Treat a clean result as "nothing found", not a guarantee.</p></details>
+    <details><summary>Will the Paper Desk make me money?</summary><p>No. It's practice with fake money. It shows realistic fees and slippage so you can see how a plan behaves before risking anything real, and most plans look worse once costs are included.</p></details>
+    <details><summary>Is the Ledger tax advice?</summary><p>No. It keeps your records and estimates the numbers in the ATO's terms. Check them with a registered tax agent.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Kestrel is open source under the Apache 2.0 licence. Made in Australia.</p>
+    <p>Kestrel is general information and software, not financial, legal or tax advice. It doesn't recommend any coin, exchange or trade, and it has no affiliate links. Paper trading results are simulated.</p>
+    <p><a href="https://github.com/monkee123-dash/kestrel">Source</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/SECURITY.md">Report a security issue</a></p>
+  </div>
+</footer>
+</body>
+</html>

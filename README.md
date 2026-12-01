@@ -67,6 +67,7 @@ You need Python 3.11 or newer.
 ```bash
 pipx install kestrel-shield        # or: pip install kestrel-shield
 kestrel serve                      # opens the app in your browser
+kestrel doctor                     # checks every data source answers from your computer
 ```
 
 Until it's published on PyPI, install from the source folder instead:
@@ -142,10 +143,14 @@ npm run build                         # writes the built interface into src/kest
 ```
 
 Pro licence keys are Ed25519-signed and checked offline. Before the first release, the
-seller runs `python tools/licence_tool.py keygen --out <private path>` on their own
-computer, pastes the printed public key into `PUBLIC_KEYS` in
+seller runs `python tools/licence_tool.py keygen --out <private path> --install` on their
+own computer, which writes the public key into `PUBLIC_KEYS` in
 `src/kestrel/pro/licence.py`, and issues keys with `tools/licence_tool.py issue`. The
-signing key never goes in this repository.
+signing key never goes in this repository. The release workflow refuses to publish
+while `PUBLIC_KEYS` is empty.
+
+The landing page is `docs/index.html` (GitHub Pages, folder `/docs`). Launch drafts
+are in `launch/`.
 
 ## Licence
 
