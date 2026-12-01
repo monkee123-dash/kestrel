@@ -15,6 +15,8 @@ dependencies = [
   "httpx>=0.27",
   "pydantic>=2.7",
   "keyring>=25",
+  "ccxt>=4.4",
+  "cryptography>=42",
 ]
 
 [project.optional-dependencies]
@@ -45,3 +47,7 @@ python_version = "3.11"
 strict = true
 packages = ["kestrel"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["ccxt", "ccxt.*"]
+ignore_missing_imports = true
