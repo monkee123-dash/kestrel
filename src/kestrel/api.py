@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -21,11 +23,17 @@ from kestrel.bounties.rank import checklist
 from kestrel.bounties.service import BountyRadar, RadarResult
 from kestrel.config import Settings, data_dir, get_secret
 from kestrel.db import History, Watchlist
+from kestrel.ledger.store import Ledger
+from kestrel.paper.desk import PaperDesk, PaperStore
+from kestrel.paper.market import CcxtMarket, MarketData
+from kestrel.pro.licence import is_pro
+from kestrel.routes import build_router
 from kestrel.shield.engine import ADDRESS_RE, InvalidTarget, Shield
 from kestrel.shield.onchain import Approval, revoke_link
 from kestrel.shield.sources import CHAINS, SourceUnavailable, make_client
 
 WEB_DIR = Path(__file__).parent / "web"
+TICK_SECONDS = 60
 
 
 class CheckRequest(BaseModel):
@@ -57,8 +65,19 @@ class ApprovalsResponse(BaseModel):
     approvals: list[Approval]
 
 
-def create_app(home: Path | None = None) -> FastAPI:
+async def _ticker(desk: PaperDesk) -> None:
+    """Check paper stops, resting orders and bots once a minute while the app is open."""
+    while True:
+        await asyncio.sleep(TICK_SECONDS)
+        with contextlib.suppress(Exception):  # a data outage must never stop the loop
+            await desk.tick()
+
+
+def create_app(
+    home: Path | None = None, market_for: Callable[[str], MarketData] | None = None, run_ticker: bool = True
+) -> FastAPI:
     base = home or data_dir()
+    markets: Callable[[str], MarketData] = market_for or CcxtMarket
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -73,9 +92,18 @@ def create_app(home: Path | None = None) -> FastAPI:
         app.state.watchlist = Watchlist(base / "kestrel.db")
         app.state.radar = BountyRadar(client, superteam_key=get_secret("superteam"), github_token=get_secret("github"))
         app.state.scout = AirdropScout(client)
+        app.state.market_for = markets
+        app.state.desk = PaperDesk(PaperStore(base / "kestrel.db"), markets, is_pro=lambda: is_pro(base))
+        app.state.ledger = Ledger(base / "kestrel.db")
+        ticker = asyncio.create_task(_ticker(app.state.desk)) if run_ticker else None
         try:
             yield
         finally:
+            if ticker:
+                ticker.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await ticker
+            await app.state.desk.close()
             await client.aclose()
 
     app = FastAPI(title="Kestrel", version=__version__, lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
@@ -94,6 +122,7 @@ def create_app(home: Path | None = None) -> FastAPI:
             "keys": {name: bool(get_secret(name)) for name in ("goplus", "etherscan", "github", "superteam")},
             "chains": CHAINS,
             "default_chain": Settings.load(base).default_chain,
+            "pro": is_pro(base),
         }
 
     @app.post("/api/check")
@@ -140,7 +169,9 @@ def create_app(home: Path | None = None) -> FastAPI:
         if p.default_chain not in CHAINS:
             raise InvalidTarget("Unsupported chain.")
         skills = [k for k in p.skills if k in SKILLS]
-        Settings(default_chain=p.default_chain, wallet=wallet, skills=skills).save(base)
+        current = Settings.load(base)
+        current.default_chain, current.wallet, current.skills = p.default_chain, wallet, skills
+        current.save(base)
         return Profile(wallet=wallet, skills=skills, default_chain=p.default_chain)
 
     @app.get("/api/skills")
@@ -218,6 +249,8 @@ def create_app(home: Path | None = None) -> FastAPI:
             except (SourceUnavailable, InvalidTarget) as exc:
                 out["approvals_error"] = str(exc)
         return out
+
+    app.include_router(build_router(base))
 
     if (WEB_DIR / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIR / "assets"), name="assets")

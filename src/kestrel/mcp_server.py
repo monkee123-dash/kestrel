@@ -17,6 +17,8 @@ from kestrel.shield.onchain import revoke_link
 from kestrel.shield.sources import CHAINS, SourceUnavailable, make_client
 
 INSTRUCTIONS = (
+    "Kestrel also shows a simulated paper trading account, runs backtests, and summarises the user's AUD tax log; "
+    "paper results are simulated and none of these tools can trade, move funds or give tax advice. "
     "Kestrel Shield checks crypto links, token and contract addresses, and Solidity source for scam patterns, "
     "and lists a wallet's token approvals. Results come from fixed rules and public security databases. "
     "Always show the user the verdict, the findings and which checks didn't run. Never ask for a seed phrase "
@@ -120,6 +122,90 @@ async def airdrops_scout(limit: int = 15) -> dict[str, Any]:
         "lessons_from_past_airdrops": ELIGIBILITY_LESSONS,
         "note": "Nobody can predict airdrops. Present this as a research list, recommend single-wallet genuine use, and never suggest multi-wallet farming.",
     }
+
+
+@server.tool(name="paper_status", title="Show the paper trading account")
+async def paper_status() -> dict[str, Any]:
+    """Show the simulated Paper Desk account: equity, positions, bots, recent trades and risk limits.
+
+    Read-only. Paper results are simulated; always say so. This tool can't place orders, and live trading
+    doesn't exist in Kestrel.
+    """
+    from kestrel.paper.desk import PaperDesk, PaperStore
+    from kestrel.paper.market import CcxtMarket
+    from kestrel.pro.licence import is_pro
+
+    home = data_dir()
+    desk = PaperDesk(PaperStore(home / "kestrel.db"), CcxtMarket, is_pro=lambda: is_pro(home))
+    try:
+        status = await desk.status()
+    finally:
+        await desk.close()
+    status.pop("equity_curve", None)
+    status["note"] = "Simulated paper trading. Never present these as real or expected returns."
+    return status
+
+
+@server.tool(name="paper_backtest", title="Backtest a paper strategy")
+async def paper_backtest(
+    strategy: str = "sma_cross", symbol: str = "BTC/AUD", venue: str = "btcmarkets", timeframe: str = "1h", days: int = 90
+) -> dict[str, Any]:
+    """Replay a built-in strategy on past public prices with fees, spread and market impact.
+
+    Args:
+        strategy: sma_cross (free), breakout or rsi_dip (Pro).
+        symbol: Pair in CCXT form, e.g. "BTC/AUD".
+        venue: btcmarkets, kraken, coinbase, binance or okx.
+        timeframe: 15m, 1h, 4h or 1d.
+        days: How far back to test, 7 to 365.
+    """
+    from kestrel.paper.backtest import run_backtest
+    from kestrel.paper.market import CcxtMarket
+    from kestrel.paper.strategies import STRATEGIES
+    from kestrel.pro.licence import is_pro
+
+    strat = STRATEGIES.get(strategy)
+    if strat is None:
+        return {"error": f"Unknown strategy. Choose one of {', '.join(STRATEGIES)}."}
+    if not strat.free and not is_pro(data_dir()):
+        return {"error": f"{strat.title} is part of Kestrel Pro."}
+    market = CcxtMarket(venue)
+    try:
+        rules = await market.rules(symbol)
+        candles = await market.history(symbol, timeframe, max(7, min(days, 365)))
+        result = run_backtest(candles, strat, rules, timeframe=timeframe)
+    except (SourceUnavailable, ValueError) as exc:
+        return {"error": str(exc)}
+    finally:
+        await market.close()
+    data = result.model_dump(mode="json")
+    data.pop("equity_curve")
+    data["trades"] = data["trades"][-20:]
+    return data
+
+
+@server.tool(name="ledger_summary", title="Summarise the crypto tax log")
+def ledger_summary() -> dict[str, Any]:
+    """Summarise the user's Ledger by Australian financial year: crypto income and, with Pro, capital gains.
+
+    Read-only. These are estimates for the user's records, not tax advice; suggest a registered tax agent.
+    """
+    from kestrel.config import Settings
+    from kestrel.ledger.store import Ledger
+    from kestrel.ledger.tax import NOTES, compute
+    from kestrel.pro.licence import is_pro
+
+    home = data_dir()
+    years = compute(Ledger(home / "kestrel.db").all(), business=Settings.load(home).business_trader)
+    pro = is_pro(home)
+    out = []
+    for y in reversed(years):
+        row: dict[str, Any] = {"financial_year": y.label, "income_aud": round(y.income_total, 2), "disposals": len(y.disposals)}
+        if pro:
+            row |= {"net_capital_gain_aud": round(y.net_capital_gain, 2), "losses_carried_forward_aud": round(y.losses_carried_forward, 2)}
+        row["warnings"] = y.warnings
+        out.append(row)
+    return {"years": out, "pro": pro, "notes": NOTES}
 
 
 @server.tool(name="shield_supported_chains", title="List supported chains")

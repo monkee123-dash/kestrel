@@ -27,3 +27,14 @@ async def test_mcp_tools_are_registered() -> None:
 
     names = {t.name for t in await server.list_tools()}
     assert {"shield_check", "shield_approvals", "shield_supported_chains", "bounties_find", "airdrops_scout"} <= names
+    assert {"paper_status", "paper_backtest", "ledger_summary"} <= names
+
+
+def test_cli_ledger_and_pro(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KESTREL_HOME", str(tmp_path))
+    assert main(["ledger", "summary"]) == 0
+    assert "empty" in capsys.readouterr().out
+    assert main(["pro", "status"]) == 0
+    assert "free version" in capsys.readouterr().out
+    assert main(["paper", "status"]) == 0
+    assert "No paper account" in capsys.readouterr().out
