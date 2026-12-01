@@ -19,11 +19,15 @@ CASH_BUFFER = 0.98  # leave room for slippage on market buys so a fill never ove
 
 
 class RiskLimits(BaseModel):
-    risk_per_trade_pct: float = Field(default=0.5, ge=0.1, le=1.0, description="Most of your equity one stopped-out trade may lose")
+    risk_per_trade_pct: float = Field(
+        default=0.5, ge=0.1, le=1.0, description="Most of your equity one stopped-out trade may lose"
+    )
     max_position_pct: float = Field(default=25.0, ge=1, le=50, description="Largest share of equity in one coin")
     max_total_exposure_pct: float = Field(default=60.0, ge=1, le=100, description="Largest share of equity in coins at all")
     max_open_positions: int = Field(default=3, ge=1, le=10)
-    daily_loss_stop_pct: float = Field(default=3.0, ge=0.5, le=10, description="Pause new buys after losing this much in a UTC day")
+    daily_loss_stop_pct: float = Field(
+        default=3.0, ge=0.5, le=10, description="Pause new buys after losing this much in a UTC day"
+    )
     max_drawdown_pct: float = Field(default=15.0, ge=2, le=50, description="Pause new buys after falling this far from the peak")
 
 
@@ -90,7 +94,9 @@ class RiskEngine:
             return _reject(str(exc))
         return Decision(approved=True, amount=amount, notes=notes)
 
-    def _review_buy(self, req: OrderRequest, account: Account, prices: dict[str, float], price: float, rules: MarketRules) -> Decision:
+    def _review_buy(
+        self, req: OrderRequest, account: Account, prices: dict[str, float], price: float, rules: MarketRules
+    ) -> Decision:
         lim = self.limits
         equity = account.equity(prices)
         halted = self.halt_reason(account, equity)
@@ -103,7 +109,9 @@ class RiskEngine:
             return _reject("The stop price must be below the entry price.")
         dist = (ref - req.stop_price) / ref * 100
         if dist < MIN_STOP_DISTANCE_PCT:
-            return _reject(f"The stop is only {dist:.2f}% below entry. Under {MIN_STOP_DISTANCE_PCT}% gets hit by normal price noise.")
+            return _reject(
+                f"The stop is only {dist:.2f}% below entry. Under {MIN_STOP_DISTANCE_PCT}% gets hit by normal price noise."
+            )
         if dist > MAX_STOP_DISTANCE_PCT:
             return _reject(f"The stop is {dist:.0f}% below entry. Over {MAX_STOP_DISTANCE_PCT:g}% isn't a protective stop.")
 
@@ -113,7 +121,9 @@ class RiskEngine:
         if req.amount is None:
             notes.append(f"Sized so a stop-out loses about {lim.risk_per_trade_pct:g}% of equity, fees included.")
         elif amount > by_risk:
-            notes.append(f"Reduced from {amount:g} to {by_risk:.8g} {rules.base} so a stop-out loses at most {lim.risk_per_trade_pct:g}% of equity.")
+            notes.append(
+                f"Reduced from {amount:g} to {by_risk:.8g} {rules.base} so a stop-out loses at most {lim.risk_per_trade_pct:g}% of equity."
+            )
             amount = by_risk
 
         held = account.positions.get(req.symbol)
@@ -121,8 +131,14 @@ class RiskEngine:
             return _reject(f"The account already has {len(account.positions)} open positions, the most your limits allow.")
 
         caps = [
-            ((equity * lim.max_position_pct / 100 - (held.amount * price if held else 0.0)) / ref, f"{lim.max_position_pct:g}% of equity per coin"),
-            ((equity * lim.max_total_exposure_pct / 100 - account.exposure(prices)) / ref, f"{lim.max_total_exposure_pct:g}% of equity in coins overall"),
+            (
+                (equity * lim.max_position_pct / 100 - (held.amount * price if held else 0.0)) / ref,
+                f"{lim.max_position_pct:g}% of equity per coin",
+            ),
+            (
+                (equity * lim.max_total_exposure_pct / 100 - account.exposure(prices)) / ref,
+                f"{lim.max_total_exposure_pct:g}% of equity in coins overall",
+            ),
             (account.cash * CASH_BUFFER / (ref * (1 + rules.taker_fee)), "the paper cash available (no borrowing)"),
         ]
         for cap, label in caps:

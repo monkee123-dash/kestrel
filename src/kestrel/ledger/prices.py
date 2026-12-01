@@ -37,4 +37,6 @@ async def aud_price(asset: str, day: date) -> dict[str, Any]:
             errors.append(str(exc))
         finally:
             await market.close()
-    raise SourceUnavailable("Couldn't find an AUD price: " + "; ".join(errors) + ". Enter the value yourself.")
+    raise SourceUnavailable(
+        "Couldn't find an AUD price: " + "; ".join(e.rstrip(".") for e in errors) + ". Enter the value yourself."
+    )

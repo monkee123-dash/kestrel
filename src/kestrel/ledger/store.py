@@ -109,14 +109,38 @@ def report_csv(y: YearSummary) -> str:
     w.writerow(["Income received", "", "", "", "", ""])
     w.writerow(["Date", "Category", "Asset", "Amount", "AUD value", "Reason"])
     for i in y.income:
-        w.writerow([i.date.isoformat(), INCOME_CATEGORIES.get(i.category, i.category), i.asset, f"{i.amount:.10g}", f"{i.aud_value:.2f}", i.reason])
+        w.writerow(
+            [
+                i.date.isoformat(),
+                INCOME_CATEGORIES.get(i.category, i.category),
+                i.asset,
+                f"{i.amount:.10g}",
+                f"{i.aud_value:.2f}",
+                i.reason,
+            ]
+        )
     w.writerow([])
     w.writerow(["Disposals"])
     w.writerow(["Date", "Asset", "Amount", "Proceeds", "Cost base", "Gain or loss", "Held over 12 months", "Acquired"])
     for d in y.disposals:
-        held = "yes" if d.parcels and all(p.discount_eligible for p in d.parcels) else ("part" if any(p.discount_eligible for p in d.parcels) else "no")
+        held = (
+            "yes"
+            if d.parcels and all(p.discount_eligible for p in d.parcels)
+            else ("part" if any(p.discount_eligible for p in d.parcels) else "no")
+        )
         acquired = "; ".join(sorted({p.acquired.isoformat() for p in d.parcels}))
-        w.writerow([d.date.isoformat(), d.asset, f"{d.amount:.10g}", f"{d.proceeds:.2f}", f"{d.cost_base:.2f}", f"{d.gain:.2f}", held, acquired])
+        w.writerow(
+            [
+                d.date.isoformat(),
+                d.asset,
+                f"{d.amount:.10g}",
+                f"{d.proceeds:.2f}",
+                f"{d.cost_base:.2f}",
+                f"{d.gain:.2f}",
+                held,
+                acquired,
+            ]
+        )
     for warn in y.warnings:
         w.writerow([f"Check: {warn}"])
     return buf.getvalue()

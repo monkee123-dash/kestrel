@@ -303,7 +303,9 @@ class PaperDesk:
         existing = self.bots()
         if len(existing) >= (PRO_BOTS if pro else FREE_BOTS):
             raise ProRequired(
-                f"You can run up to {PRO_BOTS} paper bots." if pro else "The free version runs one paper bot at a time. Pro runs up to five."
+                f"You can run up to {PRO_BOTS} paper bots."
+                if pro
+                else "The free version runs one paper bot at a time. Pro runs up to five."
             )
         if any(b["symbol"] == spec.symbol for b in existing):
             raise ValueError(f"A bot already trades {spec.symbol}. One bot per pair keeps positions clear.")
@@ -457,7 +459,11 @@ class PaperDesk:
         return {
             "locked": True,
             "checks": [
-                {"label": f"{GATE_DAYS} days of paper trading", "done": days >= GATE_DAYS, "detail": f"{min(days, GATE_DAYS)} of {GATE_DAYS} days"},
+                {
+                    "label": f"{GATE_DAYS} days of paper trading",
+                    "done": days >= GATE_DAYS,
+                    "detail": f"{min(days, GATE_DAYS)} of {GATE_DAYS} days",
+                },
                 {
                     "label": f"At least {GATE_MIN_ROUND_TRIPS} completed paper trades",
                     "done": trips >= GATE_MIN_ROUND_TRIPS,

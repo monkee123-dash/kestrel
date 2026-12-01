@@ -48,7 +48,9 @@ def check_venue_rules(amount: float, price: float, rules: MarketRules) -> float:
     return rounded
 
 
-def fill_from_book(side: Side, amount: float, book: OrderBook, rules: MarketRules, limit_price: float | None = None) -> Fill | None:
+def fill_from_book(
+    side: Side, amount: float, book: OrderBook, rules: MarketRules, limit_price: float | None = None
+) -> Fill | None:
     """Fill against the visible book. Returns None when nothing is fillable (an empty book,
     or a limit price that doesn't cross the spread)."""
     mid = book.mid
@@ -61,7 +63,9 @@ def fill_from_book(side: Side, amount: float, book: OrderBook, rules: MarketRule
     filled = Decimal(0)
     cost = Decimal(0)
     for price, size in levels:
-        if limit_price is not None and ((side is Side.BUY and price > limit_price) or (side is Side.SELL and price < limit_price)):
+        if limit_price is not None and (
+            (side is Side.BUY and price > limit_price) or (side is Side.SELL and price < limit_price)
+        ):
             break
         take = min(remaining, Decimal(str(size)))
         if take <= 0:

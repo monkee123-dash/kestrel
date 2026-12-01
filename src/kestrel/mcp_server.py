@@ -202,7 +202,10 @@ def ledger_summary() -> dict[str, Any]:
     for y in reversed(years):
         row: dict[str, Any] = {"financial_year": y.label, "income_aud": round(y.income_total, 2), "disposals": len(y.disposals)}
         if pro:
-            row |= {"net_capital_gain_aud": round(y.net_capital_gain, 2), "losses_carried_forward_aud": round(y.losses_carried_forward, 2)}
+            row |= {
+                "net_capital_gain_aud": round(y.net_capital_gain, 2),
+                "losses_carried_forward_aud": round(y.losses_carried_forward, 2),
+            }
         row["warnings"] = y.warnings
         out.append(row)
     return {"years": out, "pro": pro, "notes": NOTES}

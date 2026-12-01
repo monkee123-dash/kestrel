@@ -182,7 +182,15 @@ def compute(entries: Iterable[Entry], business: bool = False) -> list[YearSummar
         if e.kind is Kind.INCOME or (e.kind is Kind.AIRDROP and e.for_services):
             cat = e.category or "other"
             y.income.append(
-                IncomeLine(entry_id=e.id, date=e.date, asset=e.asset, amount=e.amount, aud_value=e.aud_value, category=cat, reason=e.reason)
+                IncomeLine(
+                    entry_id=e.id,
+                    date=e.date,
+                    asset=e.asset,
+                    amount=e.amount,
+                    aud_value=e.aud_value,
+                    category=cat,
+                    reason=e.reason,
+                )
             )
             y.income_by_category[cat] = y.income_by_category.get(cat, 0.0) + e.aud_value
             y.income_total += e.aud_value

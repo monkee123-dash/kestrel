@@ -21,7 +21,9 @@ from kestrel.paper.risk import RiskEngine, RiskLimits
 from kestrel.paper.strategies import STRATEGIES, SmaCross, atr, next_order, rsi, sma
 
 DATA = Path(__file__).parent / "data" / "btcusdt_1h_2025_11.json"
-RULES = MarketRules(symbol="BTC/USDT", base="BTC", quote="USDT", taker_fee=0.001, maker_fee=0.001, amount_step=1e-5, min_notional=5)
+RULES = MarketRules(
+    symbol="BTC/USDT", base="BTC", quote="USDT", taker_fee=0.001, maker_fee=0.001, amount_step=1e-5, min_notional=5
+)
 AUD = MarketRules(symbol="BTC/AUD", base="BTC", quote="AUD", taker_fee=0.002, maker_fee=0.001, amount_step=1e-6, min_notional=10)
 
 

@@ -135,7 +135,12 @@ def status(home: Path, today: date | None = None, public_keys: tuple[str, ...] |
         licence = verify(key, public_keys)
     except LicenceError as exc:
         return {**base, "message": str(exc)}
-    info = {**base, "plan": licence.plan, "name": licence.name, "expires": licence.expires.isoformat() if licence.expires else None}
+    info = {
+        **base,
+        "plan": licence.plan,
+        "name": licence.name,
+        "expires": licence.expires.isoformat() if licence.expires else None,
+    }
     if not licence.active_on(today):
         return {**info, "message": f"Your Pro licence ended on {licence.expires}. The free features keep working."}
     if licence.expires and today > licence.expires:

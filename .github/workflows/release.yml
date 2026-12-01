@@ -1,0 +1,45 @@
+name: Release
+
+# Publishes to PyPI when a version tag (v0.3.0, v0.4.0, ...) is pushed.
+# Uses PyPI trusted publishing: no API token is stored in GitHub. Set it up once at
+# https://pypi.org/manage/account/publishing/ with this repository, workflow
+# "release.yml" and environment "pypi".
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev,mcp]" build
+      - run: pytest -q
+      - name: Tag matches the package version
+        run: |
+          v=$(python -c "import kestrel; print(kestrel.__version__)")
+          test "v$v" = "${GITHUB_REF_NAME}" || (echo "Tag ${GITHUB_REF_NAME} doesn't match version $v" && exit 1)
+      - name: Pro licences can be checked
+        run: python -c "from kestrel.pro.licence import PUBLIC_KEYS; assert PUBLIC_KEYS, 'Run tools/licence_tool.py keygen --install first'"
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

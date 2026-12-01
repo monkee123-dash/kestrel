@@ -202,7 +202,13 @@ def build_router(base: Path) -> APIRouter:
             "kinds": KIND_LABELS,
             "categories": INCOME_CATEGORIES,
             "years": [
-                {"fy": y.fy, "label": y.label, "income_total": y.income_total, "disposals": len(y.disposals), "warnings": y.warnings}
+                {
+                    "fy": y.fy,
+                    "label": y.label,
+                    "income_total": y.income_total,
+                    "disposals": len(y.disposals),
+                    "warnings": y.warnings,
+                }
                 for y in reversed(summaries)
             ],
             "business_trader": Settings.load(base).business_trader,

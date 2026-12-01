@@ -103,7 +103,9 @@ class SmaCross:
             a = atr(candles[-max(self.slow * 2, 30) :])
             if a is None:
                 return None
-            return Signal("enter", f"{self.fast}-candle average crossed above the {self.slow}", stop=closes[-1] - self.atr_mult * a)
+            return Signal(
+                "enter", f"{self.fast}-candle average crossed above the {self.slow}", stop=closes[-1] - self.atr_mult * a
+            )
         if in_position and f_prev >= s_prev and f_now < s_now:
             return Signal("exit", f"{self.fast}-candle average crossed below the {self.slow}")
         return None
@@ -137,7 +139,9 @@ class Breakout:
                 a = atr(candles[-40:])
                 if a is None:
                     return None
-                return Signal("enter", f"closed above the {self.entry}-candle high of {high:,.2f}", stop=last.close - self.atr_mult * a)
+                return Signal(
+                    "enter", f"closed above the {self.entry}-candle high of {high:,.2f}", stop=last.close - self.atr_mult * a
+                )
             return None
         low = min(c.low for c in prior[-self.exit :])
         if last.close < low:

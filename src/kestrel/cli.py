@@ -214,7 +214,9 @@ async def _paper(args: argparse.Namespace) -> int:
                 print(_c(note, "dim"))
             if res.trade:
                 t = res.trade
-                print(f"Paper {t.side.value} {t.amount:g} {args.symbol} at {t.price:,.2f}, fee {t.fee:,.2f}, slippage {t.slippage_bps:.1f} bps")
+                print(
+                    f"Paper {t.side.value} {t.amount:g} {args.symbol} at {t.price:,.2f}, fee {t.fee:,.2f}, slippage {t.slippage_bps:.1f} bps"
+                )
             if res.message and res.message != "Filled.":
                 print(res.message)
             return 0
@@ -257,7 +259,10 @@ async def _backtest(args: argparse.Namespace) -> int:
 
     strategy = STRATEGIES[args.strategy]
     if not strategy.free and not is_pro(data_dir()):
-        print(f"{strategy.title} is part of Kestrel Pro. The free version includes {STRATEGIES['sma_cross'].title}.", file=sys.stderr)
+        print(
+            f"{strategy.title} is part of Kestrel Pro. The free version includes {STRATEGIES['sma_cross'].title}.",
+            file=sys.stderr,
+        )
         return 1
     market = CcxtMarket(args.venue)
     try:
@@ -338,6 +343,27 @@ def _pro(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _doctor() -> int:
+    from kestrel.doctor import default_checks, run_checks
+
+    print(f"Kestrel {__version__}: checking the live data sources from this computer…\n")
+    results = await run_checks(default_checks())
+    width = max(len(r.name) for r in results)
+    marks = {"ok": _c("✓", "safe"), "fail": _c("✕", "danger"), "skip": _c("–", "unknown")}
+    for r in results:
+        print(f"  {marks[r.status]} {r.name.ljust(width)}  {_c(r.detail, 'dim') if r.status != 'fail' else r.detail}")
+    failed = [r for r in results if r.status == "fail"]
+    print()
+    if failed:
+        print(
+            f"{len(failed)} of {len(results)} checks failed. Kestrel keeps working; the features using those sources show what didn't run."
+        )
+        print("A firewall, VPN or school/work network can block crypto sites. Try another network to compare.")
+        return 1
+    print("Everything Kestrel uses is reachable.")
+    return 0
+
+
 def _serve(port: int, open_browser: bool) -> int:
     import uvicorn
 
@@ -352,7 +378,9 @@ def _serve(port: int, open_browser: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="kestrel", description="Local-first crypto safety, research, paper trading and tax records.")
+    parser = argparse.ArgumentParser(
+        prog="kestrel", description="Local-first crypto safety, research, paper trading and tax records."
+    )
     parser.add_argument("--version", action="version", version=f"kestrel {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -404,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pro.add_argument("action", choices=["status", "activate", "deactivate"])
     p_pro.add_argument("key", nargs="?")
 
+    sub.add_parser("doctor", help="Check that every live data source answers from this computer")
     sub.add_parser("mcp", help="Run as an MCP server for Claude Desktop or Claude Code")
 
     args = parser.parse_args(argv)
@@ -449,6 +478,8 @@ def main(argv: list[str] | None = None) -> int:
             return asyncio.run(_ledger(args))
         if args.cmd == "pro":
             return _pro(args)
+        if args.cmd == "doctor":
+            return asyncio.run(_doctor())
         if args.cmd == "mcp":
             from kestrel.mcp_server import run
 

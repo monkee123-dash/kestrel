@@ -23,7 +23,9 @@ def entry(kind: str, day: str, asset: str, amount: float, aud: float, **kw: obje
     _n += 1
     if kind == "income":
         kw.setdefault("category", "bounty")
-    return Entry(id=_n, created_at="", kind=Kind(kind), date=date.fromisoformat(day), asset=asset, amount=amount, aud_value=aud, **kw)  # type: ignore[arg-type]
+    return Entry(
+        id=_n, created_at="", kind=Kind(kind), date=date.fromisoformat(day), asset=asset, amount=amount, aud_value=aud, **kw
+    )  # type: ignore[arg-type]
 
 
 # ----- tax rules ---------------------------------------------------------------
@@ -147,7 +149,17 @@ def test_entry_validation() -> None:
 
 def test_store_round_trip_and_csv(tmp_path: Path) -> None:
     led = Ledger(tmp_path / "k.db")
-    a = led.add(EntryIn(kind=Kind.INCOME, date=date(2025, 8, 1), asset="USDC", amount=500, aud_value=760, category="bounty", reason="Docs bounty"))
+    a = led.add(
+        EntryIn(
+            kind=Kind.INCOME,
+            date=date(2025, 8, 1),
+            asset="USDC",
+            amount=500,
+            aud_value=760,
+            category="bounty",
+            reason="Docs bounty",
+        )
+    )
     led.add(EntryIn(kind=Kind.BUY, date=date(2025, 9, 1), asset="ETH", amount=0.1, aud_value=500, fee_aud=2))
     assert [e.asset for e in led.all()] == ["ETH", "USDC"]
     assert led.update(a.id, EntryIn(**{**a.model_dump(exclude={"id", "created_at"}), "aud_value": 770}))
@@ -191,7 +203,12 @@ def test_forged_or_tampered_keys_fail(keys: tuple[Ed25519PrivateKey, tuple[str, 
     k, pubs = keys
     text = make(k)
     body, sig = text[len(lic.PREFIX) :].split(".")
-    forged = lic.PREFIX + base64.urlsafe_b64encode(b'{"id":"x","plan":"founding","issued":"2026-01-01"}').decode().rstrip("=") + "." + sig
+    forged = (
+        lic.PREFIX
+        + base64.urlsafe_b64encode(b'{"id":"x","plan":"founding","issued":"2026-01-01"}').decode().rstrip("=")
+        + "."
+        + sig
+    )
     with pytest.raises(lic.LicenceError, match="signature"):
         lic.verify(forged, pubs)
     other = Ed25519PrivateKey.generate().public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
