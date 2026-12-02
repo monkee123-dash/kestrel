@@ -73,6 +73,9 @@ async def _ticker(desk: PaperDesk) -> None:
             await desk.tick()
 
 
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
 def create_app(
     home: Path | None = None, market_for: Callable[[str], MarketData] | None = None, run_ticker: bool = True
 ) -> FastAPI:
@@ -110,6 +113,17 @@ def create_app(
     # Blocks DNS-rebinding: a malicious web page can't talk to this local API by
     # pointing its own domain at 127.0.0.1.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+
+    @app.middleware("http")
+    async def same_origin_writes(request: Request, call_next: Callable[[Request], Any]) -> Any:
+        """Blocks cross-site request forgery: a web page open in the same browser can't add
+        ledger entries, place paper orders or change settings by posting to this API."""
+        if request.method not in SAFE_METHODS:
+            origin = request.headers.get("origin")
+            own = f"{request.url.scheme}://{request.headers.get('host', '')}"
+            if request.headers.get("sec-fetch-site") == "cross-site" or (origin and origin != own):
+                return JSONResponse(status_code=403, content={"error": "Requests from other websites aren't allowed."})
+        return await call_next(request)
 
     @app.exception_handler(InvalidTarget)
     async def _invalid(_: Request, exc: InvalidTarget) -> JSONResponse:

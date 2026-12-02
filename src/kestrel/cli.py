@@ -387,6 +387,9 @@ def main(argv: list[str] | None = None) -> int:
     p_serve = sub.add_parser("serve", help="Open the Kestrel app in your browser")
     p_serve.add_argument("--port", type=int, default=DEFAULT_PORT)
     p_serve.add_argument("--no-open", action="store_true", help="Don't open a browser tab")
+    p_app = sub.add_parser("app", help="Open Kestrel in its own window (needs the desktop extra), or the browser")
+    p_app.add_argument("--port", type=int, default=DEFAULT_PORT)
+    p_app.add_argument("--browser", action="store_true", help="Use the browser instead of a window")
 
     p_check = sub.add_parser("check", help="Check a link, address or contract source file")
     p_check.add_argument("target", help="A link, a 0x address, or a path to a .sol file")
@@ -439,6 +442,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "serve":
             return _serve(args.port, not args.no_open)
+        if args.cmd == "app":
+            from kestrel.desktop import run as run_app
+
+            return run_app(args.port, window=not args.browser)
         if args.cmd == "check":
             target = args.target
             if target.endswith(".sol") and os.path.isfile(target):
