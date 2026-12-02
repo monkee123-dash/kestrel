@@ -20,6 +20,13 @@ Pasted source code is scanned on your machine and never uploaded. Check history 
 in a local SQLite file in your user data folder. There is no Kestrel server, account or
 analytics.
 
+## The website's link checker
+
+The checker on Kestrel's website runs in your browser. It downloads ScamSniffer's list
+from GitHub and sends the link you paste to GoPlus, the same as the app. Nothing goes to
+a Kestrel server, because there isn't one. The site is hosted on GitHub Pages, so GitHub
+sees visits the way any web host does. It has no analytics or cookies.
+
 ## What Kestrel never does
 
 - Ask for, read or store a seed phrase or private key.

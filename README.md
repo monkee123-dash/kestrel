@@ -62,11 +62,21 @@ anywhere. Activate one in Setup or with `kestrel pro activate`.
 
 ## Install
 
-You need Python 3.11 or newer.
+**Check a link without installing anything:** the website's link checker runs in your
+browser (`docs/check/`, published to GitHub Pages).
+
+**Desktop app:** download the installer for Windows, Mac (Apple silicon) or Linux from
+[Releases](https://github.com/monkee123-dash/kestrel/releases/latest). It opens in its own
+window and needs nothing else installed. The builds aren't code-signed yet, so the first
+time you open one: on Windows choose "More info", then "Run anyway"; on a Mac open it once,
+then go to System Settings, Privacy & Security, and choose "Open Anyway".
+
+**With Python 3.11 or newer:**
 
 ```bash
 pipx install kestrel-shield        # or: pip install kestrel-shield
 kestrel serve                      # opens the app in your browser
+kestrel app                        # or in its own window: pipx install "kestrel-shield[desktop]"
 kestrel doctor                     # checks every data source answers from your computer
 ```
 
@@ -149,8 +159,15 @@ own computer, which writes the public key into `PUBLIC_KEYS` in
 signing key never goes in this repository. The release workflow refuses to publish
 while `PUBLIC_KEYS` is empty.
 
-The landing page is `docs/index.html` (GitHub Pages, folder `/docs`). Launch drafts
-are in `launch/`.
+The website is `docs/`: the landing page and an in-browser link checker
+(`docs/check/checker.js`), published by the Website workflow. The checker is a port of
+`src/kestrel/shield/url_check.py`; its rule tables are generated with
+`python tools/export_web_rules.py`, and `node --test tests/web/parity.test.mjs` checks
+it gives the same findings as the app for every test link. Launch drafts are in `launch/`.
+
+The desktop app is built with PyInstaller from `packaging/kestrel.spec`. The Desktop app
+workflow builds Windows, macOS and Linux, starts each build with `--self-check`, and
+attaches installers to the GitHub release when a version tag is pushed.
 
 ## Licence
 

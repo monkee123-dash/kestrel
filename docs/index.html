@@ -6,108 +6,19 @@
 <title>Kestrel: check before you sign</title>
 <meta name="description" content="A free, open-source app that runs on your own computer. Check a crypto link, token or contract for scam signs before you sign, practise trading with paper money, and keep an AUD tax log.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-@font-face { font-family: "Schibsted Grotesk"; font-weight: 400; font-display: swap; src: url(fonts/schibsted-grotesk-400.woff2) format("woff2"); }
-@font-face { font-family: "Schibsted Grotesk"; font-weight: 600; font-display: swap; src: url(fonts/schibsted-grotesk-600.woff2) format("woff2"); }
-@font-face { font-family: "Schibsted Grotesk"; font-weight: 800; font-display: swap; src: url(fonts/schibsted-grotesk-800.woff2) format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); }
-
-:root {
-  --bg: #eef1f4; --surface: #ffffff; --ink: #16202b; --muted: #56636f; --line: #d3dae1;
-  --accent: #1d4e74; --accent-ink: #ffffff; --focus: #2f7bbf;
-  --danger: #b42318; --danger-wash: #fbeceb; --safe: #1e7a4c; --safe-wash: #e8f4ed;
-  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #11171d; --surface: #182029; --ink: #e6ebf0; --muted: #9aa7b3; --line: #2b3642;
-    --accent: #8cbbe3; --accent-ink: #0d1620; --focus: #8cbbe3;
-    --danger: #f08a80; --danger-wash: #3a1f1d; --safe: #7fcca2; --safe-wash: #18301f;
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); }
-a { color: var(--accent); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--ink); text-decoration: none; }
-.brand img { width: 22px; height: 22px; }
-nav.links { display: flex; gap: 20px; font-size: 15px; }
-nav.links a { color: var(--muted); text-decoration: none; }
-nav.links a:hover { color: var(--ink); }
-
-.hero { padding: 48px 0 32px; display: grid; gap: 40px; grid-template-columns: 1.05fr 1fr; align-items: center; }
-.hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; font-weight: 800; margin: 0 0 18px; letter-spacing: -0.01em; }
-.hero p.lede { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.note { font-size: 14px; color: var(--muted); margin-top: 14px; }
-.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(16,32,48,.08); }
-.shot img { display: block; width: 100%; height: auto; }
-.shot.dark-only { display: none; }
-@media (prefers-color-scheme: dark) { .shot.light-only { display: none; } .shot.dark-only { display: block; } }
-
-.promise { margin: 24px 0 8px; padding: 16px 18px; border-radius: 10px; background: var(--danger-wash); color: var(--ink); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
-.promise strong { color: var(--danger); }
-
-section { padding: 48px 0; border-top: 1px solid var(--line); }
-section h2 { font-size: 30px; font-weight: 800; margin: 0 0 10px; line-height: 1.2; }
-section > .wrap > p.sub { color: var(--muted); max-width: 40em; margin: 0 0 28px; }
-.feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 36px; align-items: start; margin-bottom: 48px; }
-.feature:last-child { margin-bottom: 0; }
-.feature h3 { font-size: 22px; margin: 0 0 8px; }
-.feature p { margin: 0 0 12px; }
-.feature ul { margin: 0; padding-left: 20px; }
-.feature li { margin-bottom: 6px; }
-.tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; margin-bottom: 10px; }
-
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-.card h3 { margin: 0 0 6px; font-size: 18px; }
-.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-
-pre { font: 400 14.5px/1.6 var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; overflow-x: auto; margin: 0 0 12px; }
-code { font-family: var(--mono); font-size: .92em; }
-.muted { color: var(--muted); }
-
-.plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
-.plan h3 { margin: 0 0 4px; font-size: 20px; }
-.plan .price { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
-.plan .price b { font-size: 26px; color: var(--ink); font-weight: 800; }
-.plan ul { margin: 0; padding-left: 20px; }
-.plan li { margin-bottom: 6px; }
-
-details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
-summary { cursor: pointer; font-weight: 600; }
-details p { margin: 10px 0 0; color: var(--muted); }
-
-footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
-footer p { margin: 0 0 8px; max-width: 52em; }
-
-@media (max-width: 820px) {
-  .hero, .feature { grid-template-columns: 1fr; gap: 24px; }
-  .grid3, .plans { grid-template-columns: 1fr; }
-  nav.links a.hide-sm { display: none; }
-  .hero { padding-top: 24px; }
-}
-</style>
+<link rel="stylesheet" href="site.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4e74">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#"><img src="favicon.svg" alt="">Kestrel</a>
     <nav class="links" aria-label="Page">
-      <a class="hide-sm" href="#check">Check</a>
+      <a href="check/">Check a link</a>
       <a class="hide-sm" href="#paper">Paper Desk</a>
       <a class="hide-sm" href="#ledger">Ledger</a>
-      <a href="#install">Install</a>
+      <a href="#download">Download</a>
       <a href="https://github.com/monkee123-dash/kestrel">GitHub</a>
     </nav>
   </header>
@@ -117,10 +28,10 @@ footer p { margin: 0 0 8px; max-width: 52em; }
       <h1>Check a crypto link before you sign anything.</h1>
       <p class="lede">Kestrel is a free, open-source app that runs on your own computer. Paste a link, a token address or a contract, and it tells you in plain English whether it shows signs of a scam, what it found, and which checks couldn't run.</p>
       <div class="cta">
-        <a class="btn primary" href="#install">Install Kestrel</a>
-        <a class="btn" href="https://github.com/monkee123-dash/kestrel">Read the source</a>
+        <a class="btn primary" href="check/">Check a link now</a>
+        <a class="btn" href="#download">Download the app</a>
       </div>
-      <p class="note">Windows, macOS and Linux. Needs Python 3.11 or newer. No account, no sign-up.</p>
+      <p class="note">Check links right here in your browser. The free app for Windows, Mac and Linux adds token, contract and wallet checks. No account, no sign-up.</p>
     </div>
     <div>
       <div class="shot light-only"><img src="img/check-light.webp" width="1280" height="1127" alt="Kestrel's Check screen showing a Don't sign verdict for a lookalike airdrop link, with each finding listed and its source."></div>
@@ -200,14 +111,23 @@ footer p { margin: 0 0 8px; max-width: 52em; }
   </div>
 </section>
 
-<section id="install">
+<section id="download">
   <div class="wrap">
-    <h2>Install</h2>
-    <p class="sub">You need Python 3.11 or newer. Then:</p>
-<pre>pipx install kestrel-shield
-kestrel serve          # opens the app in your browser
-kestrel doctor         # checks every data source answers from your computer</pre>
-    <p class="muted">Prefer the terminal? <code>kestrel check https://example.com</code> works too. Everything is stored in a folder on your computer, and you can delete it any time.</p>
+    <h2>Download</h2>
+    <p class="sub">Free for Windows, Mac and Linux. Everything stays in a folder on your computer, and you can delete it any time.</p>
+    <div class="downloads">
+      <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">Windows</a>
+      <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">Mac (Apple silicon)</a>
+      <a class="btn" href="https://github.com/monkee123-dash/kestrel/releases/latest">Linux</a>
+    </div>
+    <details>
+      <summary>Windows or Mac says the app is from an unknown developer</summary>
+      <p>Kestrel isn't code-signed yet, so the first time you open it you'll see a warning. On Windows, choose "More info", then "Run anyway". On a Mac, open it once, then go to System Settings, Privacy &amp; Security, and choose "Open Anyway". Only do this for a download from this page or Kestrel's GitHub releases.</p>
+    </details>
+    <details>
+      <summary>Prefer the terminal, or use Claude?</summary>
+      <p>With Python 3.11 or newer: <code>pipx install kestrel-shield</code>, then <code>kestrel serve</code> to open the app, <code>kestrel check &lt;link&gt;</code> in a terminal, or <code>kestrel mcp</code> to use Kestrel's checks from Claude.</p>
+    </details>
   </div>
 </section>
 
@@ -259,5 +179,8 @@ kestrel doctor         # checks every data source answers from your computer</pr
     <p><a href="https://github.com/monkee123-dash/kestrel">Source</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/SECURITY.md">Report a security issue</a></p>
   </div>
 </footer>
+<script>
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
 </body>
 </html>

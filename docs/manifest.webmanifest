@@ -1,0 +1,15 @@
+{
+  "name": "Kestrel: check a link",
+  "short_name": "Kestrel",
+  "description": "Check a crypto link for scam signs before you connect your wallet.",
+  "start_url": "./check/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f4",
+  "theme_color": "#1d4e74",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,628 @@
+[
+ {
+  "link": "uniswap-airdrop-claim.com",
+  "host": "uniswap-airdrop-claim.com",
+  "ascii_host": "uniswap-airdrop-claim.com",
+  "registrable": "uniswap-airdrop-claim.com",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://app-uniswap.org/swap",
+  "host": "app-uniswap.org",
+  "ascii_host": "app-uniswap.org",
+  "registrable": "app-uniswap.org",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "rnetamask.io",
+  "host": "rnetamask.io",
+  "ascii_host": "rnetamask.io",
+  "registrable": "rnetamask.io",
+  "official": null,
+  "imitates": "metamask",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://metаmask.io",
+  "host": "metаmask.io",
+  "ascii_host": "xn--metmask-4fg.io",
+  "registrable": "metаmask.io",
+  "official": null,
+  "imitates": "metamask",
+  "codes": [
+   "url.lookalike",
+   "url.punycode"
+  ]
+ },
+ {
+  "link": "0pensea.io",
+  "host": "0pensea.io",
+  "ascii_host": "0pensea.io",
+  "registrable": "0pensea.io",
+  "official": null,
+  "imitates": "opensea",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "opensea.io.claim-rewards.xyz",
+  "host": "opensea.io.claim-rewards.xyz",
+  "ascii_host": "opensea.io.claim-rewards.xyz",
+  "registrable": "claim-rewards.xyz",
+  "official": null,
+  "imitates": "opensea",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "layerzero-eligibility.com",
+  "host": "layerzero-eligibility.com",
+  "ascii_host": "layerzero-eligibility.com",
+  "registrable": "layerzero-eligibility.com",
+  "official": null,
+  "imitates": "layerzero",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "arbitrurn.foundation",
+  "host": "arbitrurn.foundation",
+  "ascii_host": "arbitrurn.foundation",
+  "registrable": "arbitrurn.foundation",
+  "official": null,
+  "imitates": "arbitrum",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "coinbase-wallet-verify.net",
+  "host": "coinbase-wallet-verify.net",
+  "ascii_host": "coinbase-wallet-verify.net",
+  "registrable": "coinbase-wallet-verify.net",
+  "official": null,
+  "imitates": "coinbase",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "phantom-airdrop.app",
+  "host": "phantom-airdrop.app",
+  "ascii_host": "phantom-airdrop.app",
+  "registrable": "phantom-airdrop.app",
+  "official": null,
+  "imitates": "phantom",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "1edger.com",
+  "host": "1edger.com",
+  "ascii_host": "1edger.com",
+  "registrable": "1edger.com",
+  "official": null,
+  "imitates": "ledger",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://claim.zksync-drop.top",
+  "host": "claim.zksync-drop.top",
+  "ascii_host": "claim.zksync-drop.top",
+  "registrable": "zksync-drop.top",
+  "official": null,
+  "imitates": "zksync",
+  "codes": [
+   "url.bait_words",
+   "url.cheap_tld",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://www.jupiter-airdrop.io",
+  "host": "www.jupiter-airdrop.io",
+  "ascii_host": "www.jupiter-airdrop.io",
+  "registrable": "jupiter-airdrop.io",
+  "official": null,
+  "imitates": "jupiter",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "revoke-cash.com",
+  "host": "revoke-cash.com",
+  "ascii_host": "revoke-cash.com",
+  "registrable": "revoke-cash.com",
+  "official": null,
+  "imitates": "revoke",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "hyperliquid-points.xyz",
+  "host": "hyperliquid-points.xyz",
+  "ascii_host": "hyperliquid-points.xyz",
+  "registrable": "hyperliquid-points.xyz",
+  "official": null,
+  "imitates": "hyperliquid",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "uni-swap.org",
+  "host": "uni-swap.org",
+  "ascii_host": "uni-swap.org",
+  "registrable": "uni-swap.org",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://meta-mask.io/download",
+  "host": "meta-mask.io",
+  "ascii_host": "meta-mask.io",
+  "registrable": "meta-mask.io",
+  "official": null,
+  "imitates": "metamask",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "http://192.168.10.4/claim",
+  "host": "192.168.10.4",
+  "ascii_host": "192.168.10.4",
+  "registrable": "10.4",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.ip_host",
+   "url.no_https"
+  ]
+ },
+ {
+  "link": "bit.ly/3xYz",
+  "host": "bit.ly",
+  "ascii_host": "bit.ly",
+  "registrable": "bit.ly",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.shortener"
+  ]
+ },
+ {
+  "link": "free-token-rewards.click",
+  "host": "free-token-rewards.click",
+  "ascii_host": "free-token-rewards.click",
+  "registrable": "free-token-rewards.click",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.bait_words",
+   "url.cheap_tld"
+  ]
+ },
+ {
+  "link": "app.uniswap.org",
+  "host": "app.uniswap.org",
+  "ascii_host": "app.uniswap.org",
+  "registrable": "uniswap.org",
+  "official": "uniswap",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://metamask.io/download",
+  "host": "metamask.io",
+  "ascii_host": "metamask.io",
+  "registrable": "metamask.io",
+  "official": "metamask",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "opensea.io",
+  "host": "opensea.io",
+  "ascii_host": "opensea.io",
+  "registrable": "opensea.io",
+  "official": "opensea",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "revoke.cash",
+  "host": "revoke.cash",
+  "ascii_host": "revoke.cash",
+  "registrable": "revoke.cash",
+  "official": "revoke",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "ledgerinsights.com",
+  "host": "ledgerinsights.com",
+  "ascii_host": "ledgerinsights.com",
+  "registrable": "ledgerinsights.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "jup.ag",
+  "host": "jup.ag",
+  "ascii_host": "jup.ag",
+  "registrable": "jup.ag",
+  "official": "jupiter",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "github.com/scamsniffer",
+  "host": "github.com",
+  "ascii_host": "github.com",
+  "registrable": "github.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "docs.arbitrum.io",
+  "host": "docs.arbitrum.io",
+  "ascii_host": "docs.arbitrum.io",
+  "registrable": "arbitrum.io",
+  "official": "arbitrum",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://www.coingecko.com/en/coins/ethereum",
+  "host": "www.coingecko.com",
+  "ascii_host": "www.coingecko.com",
+  "registrable": "coingecko.com",
+  "official": "coingecko",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "superteam.fun/earn",
+  "host": "superteam.fun",
+  "ascii_host": "superteam.fun",
+  "registrable": "superteam.fun",
+  "official": "superteam",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://finance.yahoo.com/quote/BTC-USD",
+  "host": "finance.yahoo.com",
+  "ascii_host": "finance.yahoo.com",
+  "registrable": "yahoo.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://www.zksync.io",
+  "host": "www.zksync.io",
+  "ascii_host": "www.zksync.io",
+  "registrable": "zksync.io",
+  "official": "zksync",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "rabbit-hole.gg",
+  "host": "rabbit-hole.gg",
+  "ascii_host": "rabbit-hole.gg",
+  "registrable": "rabbit-hole.gg",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://xn--metamsk-1fg.io",
+  "host": "аmetamsk.io",
+  "ascii_host": "xn--metamsk-1fg.io",
+  "registrable": "аmetamsk.io",
+  "official": null,
+  "imitates": "metamask",
+  "codes": [
+   "url.lookalike",
+   "url.punycode"
+  ]
+ },
+ {
+  "link": "https://uniswäp.org",
+  "host": "uniswäp.org",
+  "ascii_host": "xn--uniswp-fua.org",
+  "registrable": "uniswäp.org",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.lookalike",
+   "url.punycode"
+  ]
+ },
+ {
+  "link": "https://appuniswap.org",
+  "host": "appuniswap.org",
+  "ascii_host": "appuniswap.org",
+  "registrable": "appuniswap.org",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://UNISWAP-Claim.COM/airdrop?ref=1",
+  "host": "uniswap-claim.com",
+  "ascii_host": "uniswap-claim.com",
+  "registrable": "uniswap-claim.com",
+  "official": null,
+  "imitates": "uniswap",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://claim-rewards.com.au",
+  "host": "claim-rewards.com.au",
+  "ascii_host": "claim-rewards.com.au",
+  "registrable": "claim-rewards.com.au",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.bait_words"
+  ]
+ },
+ {
+  "link": "http://[2001:db8::1]/claim",
+  "host": "2001:db8::1",
+  "ascii_host": "2001:db8::1",
+  "registrable": "2001:db8::1",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.ip_host",
+   "url.no_https"
+  ]
+ },
+ {
+  "link": "https://metamask.io:443/download",
+  "host": "metamask.io",
+  "ascii_host": "metamask.io",
+  "registrable": "metamask.io",
+  "official": "metamask",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://bit.ly",
+  "host": "bit.ly",
+  "ascii_host": "bit.ly",
+  "registrable": "bit.ly",
+  "official": null,
+  "imitates": null,
+  "codes": [
+   "url.shortener"
+  ]
+ },
+ {
+  "link": "https://cl.ly/abc",
+  "host": "cl.ly",
+  "ascii_host": "cl.ly",
+  "registrable": "cl.ly",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://rnyetherwallet.com",
+  "host": "rnyetherwallet.com",
+  "ascii_host": "rnyetherwallet.com",
+  "registrable": "rnyetherwallet.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://vvalletconnect.com",
+  "host": "vvalletconnect.com",
+  "ascii_host": "vvalletconnect.com",
+  "registrable": "vvalletconnect.com",
+  "official": null,
+  "imitates": "walletconnect",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://eigen1ayer.xyz",
+  "host": "eigen1ayer.xyz",
+  "ascii_host": "eigen1ayer.xyz",
+  "registrable": "eigen1ayer.xyz",
+  "official": null,
+  "imitates": "eigenlayer",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://stake.lido.fi",
+  "host": "stake.lido.fi",
+  "ascii_host": "stake.lido.fi",
+  "registrable": "lido.fi",
+  "official": "lido",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://lido-rewards.fi",
+  "host": "lido-rewards.fi",
+  "ascii_host": "lido-rewards.fi",
+  "registrable": "lido-rewards.fi",
+  "official": null,
+  "imitates": "lido",
+  "codes": [
+   "url.bait_words",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://blurry-photos.com",
+  "host": "blurry-photos.com",
+  "ascii_host": "blurry-photos.com",
+  "registrable": "blurry-photos.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://phantomforce.com",
+  "host": "phantomforce.com",
+  "ascii_host": "phantomforce.com",
+  "registrable": "phantomforce.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://www.binance.com/en",
+  "host": "www.binance.com",
+  "ascii_host": "www.binance.com",
+  "registrable": "binance.com",
+  "official": "binance",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://binance-verify.cfd",
+  "host": "binance-verify.cfd",
+  "ascii_host": "binance-verify.cfd",
+  "registrable": "binance-verify.cfd",
+  "official": null,
+  "imitates": "binance",
+  "codes": [
+   "url.bait_words",
+   "url.cheap_tld",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://ledger.com.verify-device.sbs",
+  "host": "ledger.com.verify-device.sbs",
+  "ascii_host": "ledger.com.verify-device.sbs",
+  "registrable": "verify-device.sbs",
+  "official": null,
+  "imitates": "ledger",
+  "codes": [
+   "url.bait_words",
+   "url.cheap_tld",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://aave.com.claim.icu",
+  "host": "aave.com.claim.icu",
+  "ascii_host": "aave.com.claim.icu",
+  "registrable": "claim.icu",
+  "official": null,
+  "imitates": "aave",
+  "codes": [
+   "url.bait_words",
+   "url.cheap_tld",
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://example.com",
+  "host": "example.com",
+  "ascii_host": "example.com",
+  "registrable": "example.com",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://docs.python.org",
+  "host": "docs.python.org",
+  "ascii_host": "docs.python.org",
+  "registrable": "python.org",
+  "official": null,
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://trezor-io.web.app",
+  "host": "trezor-io.web.app",
+  "ascii_host": "trezor-io.web.app",
+  "registrable": "web.app",
+  "official": null,
+  "imitates": "trezor",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://zksync.io",
+  "host": "zksync.io",
+  "ascii_host": "zksync.io",
+  "registrable": "zksync.io",
+  "official": "zksync",
+  "imitates": null,
+  "codes": []
+ },
+ {
+  "link": "https://zk-sync.io",
+  "host": "zk-sync.io",
+  "ascii_host": "zk-sync.io",
+  "registrable": "zk-sync.io",
+  "official": null,
+  "imitates": "zksync",
+  "codes": [
+   "url.lookalike"
+  ]
+ },
+ {
+  "link": "https://pancakeswap.finance.sbs",
+  "host": "pancakeswap.finance.sbs",
+  "ascii_host": "pancakeswap.finance.sbs",
+  "registrable": "finance.sbs",
+  "official": null,
+  "imitates": "pancakeswap",
+  "codes": [
+   "url.cheap_tld",
+   "url.lookalike"
+  ]
+ }
+]

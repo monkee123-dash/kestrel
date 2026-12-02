@@ -21,6 +21,8 @@ jobs:
       - run: ruff format --check src tests tools
       - run: mypy
       - run: pytest -q
+      - name: Website rules match the app's
+        run: python tools/export_web_rules.py --check
 
   interface:
     runs-on: ubuntu-latest
@@ -34,6 +36,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx tsc --noEmit -p .
+      - name: Website checker gives the same findings as the app
+        run: node --test ../tests/web/parity.test.mjs
       - run: npm run build
       - name: Built interface matches the committed copy
         run: git diff --exit-code -- ../src/kestrel/web || (echo 'Run npm run build in ui/ and commit src/kestrel/web' && exit 1)

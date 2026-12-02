@@ -16,6 +16,10 @@ Paper trading, a tax log for Australians, and Kestrel Pro.
 - "Got paid? Log it in the ledger" on bounties and "Received an airdrop? Log it" on the watchlist.
 - Kestrel Pro: licence keys checked offline on your computer. Pro adds the extra strategies, up to five bots and the tax summary.
 - CLI: `kestrel paper`, `kestrel ledger`, `kestrel pro`. MCP (read-only): `paper_status`, `paper_backtest`, `ledger_summary`.
+- Desktop app: installers for Windows, macOS and Linux that open Kestrel in its own window, with nothing else to install. `kestrel app` does the same from a Python install.
+- Website: a landing page and a link checker that runs in the browser, with the same rules as the app. It can be installed as an app from the browser.
+- Lookalike links with hyphens or underscores ("meta-mask.io", "uni_swap.org") are now caught, and ordinary words near a brand name ("finance.yahoo.com") no longer count as imitating it.
+- The local API refuses changes requested by other websites, so a page open in the same browser can't add ledger entries, place paper orders or change settings.
 - `kestrel doctor` checks that every live data source answers from your computer, each with its own time limit, and says which ones are blocked.
 
 ## 0.2.0 (unreleased)
