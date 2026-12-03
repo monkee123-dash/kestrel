@@ -32,7 +32,7 @@ function appNotice(what) {
       "p",
       {},
       "Checking a token, contract or wallet's approvals needs lookups this page can't make. The free desktop app does them on your own computer. ",
-      el("a", { href: "../#download" }, "Download Kestrel"),
+      el("a", { href: out.dataset.download || "../#download" }, "Download Kestrel"),
       ".",
     ),
   );
@@ -130,6 +130,7 @@ for (const b of document.querySelectorAll("[data-example]")) {
   });
 }
 
+// Resolved from this file, so it works from the homepage and from /check/.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+  navigator.serviceWorker.register(new URL("../sw.js", import.meta.url), { scope: new URL("../", import.meta.url) }).catch(() => {});
 }

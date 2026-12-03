@@ -1,9 +1,9 @@
 // Lets the website be installed as an app and open without a connection. Only this
 // site's own files are cached. Lookups to ScamSniffer and GoPlus always go to the
 // network, so results are never stale.
-const CACHE = "kestrel-site-v1";
+const CACHE = "kestrel-site-v2";
 const SHELL = [
-  "./", "./index.html", "./site.css", "./favicon.svg", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
+  "./", "./index.html", "./site.css", "./favicon.svg", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./img/approvals.webp", "./img/paper.webp", "./img/ledger.webp",
   "./check/", "./check/index.html", "./check/app.js", "./check/checker.js", "./check/rules.js",
   "./fonts/schibsted-grotesk-400.woff2", "./fonts/schibsted-grotesk-600.woff2", "./fonts/schibsted-grotesk-800.woff2",
   "./fonts/ibm-plex-mono-400.woff2",
