@@ -4,183 +4,245 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kestrel: check before you sign</title>
-<meta name="description" content="A free, open-source app that runs on your own computer. Check a crypto link, token or contract for scam signs before you sign, practise trading with paper money, and keep an AUD tax log.">
+<meta name="description" content="Paste a crypto link and see whether it shows signs of a scam before you connect your wallet. Free and open source. The desktop app adds token, contract and wallet checks, paper trading and an AUD tax log.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="site.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1d4e74">
+<link rel="preload" href="fonts/schibsted-grotesk-800.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#060914">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="#"><img src="favicon.svg" alt="">Kestrel</a>
-    <nav class="links" aria-label="Page">
-      <a href="check/">Check a link</a>
-      <a class="hide-sm" href="#paper">Paper Desk</a>
-      <a class="hide-sm" href="#ledger">Ledger</a>
-      <a href="#download">Download</a>
-      <a href="https://github.com/monkee123-dash/kestrel">GitHub</a>
-    </nav>
-  </header>
+<header class="nav">
+  <a class="brand" href="./"><img src="favicon.svg" alt="">Kestrel</a>
+  <nav class="links" aria-label="Site">
+    <a class="hide-sm" href="#answers">How it works</a>
+    <a class="hide-sm" href="#paper">Paper trading</a>
+    <a class="hide-sm" href="#ledger">Tax log</a>
+    <a class="hide-sm" href="https://github.com/monkee123-dash/kestrel">GitHub</a>
+    <a class="pill" href="#download">Download</a>
+  </nav>
+</header>
 
-  <div class="hero">
-    <div>
-      <h1>Check a crypto link before you sign anything.</h1>
-      <p class="lede">Kestrel is a free, open-source app that runs on your own computer. Paste a link, a token address or a contract, and it tells you in plain English whether it shows signs of a scam, what it found, and which checks couldn't run.</p>
-      <div class="cta">
-        <a class="btn primary" href="check/">Check a link now</a>
-        <a class="btn" href="#download">Download the app</a>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 id="hero-title">Check any crypto link before you sign.</h1>
+      <p class="lede">Paste a link from a DM, an email or a post. Kestrel tells you in plain English whether it shows signs of a scam, and why.</p>
+
+      <form class="ask" id="ask" autocomplete="off">
+        <label for="link" class="sr-only">Link to check</label>
+        <input id="link" name="link" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Paste a link" required>
+        <button type="submit" id="go">Check</button>
+      </form>
+      <div class="examples">Try one:
+        <button type="button" data-example="uniswap-airdrop-claim.com">uniswap-airdrop-claim.com</button>
+        <button type="button" data-example="https://metаmask.io">metаmask.io</button>
+        <button type="button" data-example="app.uniswap.org">app.uniswap.org</button>
       </div>
-      <p class="note">Check links right here in your browser. The free app for Windows, Mac and Linux adds token, contract and wallet checks. No account, no sign-up.</p>
-    </div>
-    <div>
-      <div class="shot light-only"><img src="img/check-light.webp" width="1280" height="1127" alt="Kestrel's Check screen showing a Don't sign verdict for a lookalike airdrop link, with each finding listed and its source."></div>
-      <div class="shot dark-only"><img src="img/check-dark.webp" width="1280" height="1127" alt="The same Check screen in dark mode."></div>
-    </div>
-  </div>
+      <p class="privacy">This runs in your browser, with no Kestrel server and no tracking. The link is compared with ScamSniffer's public scam list and sent to GoPlus's phishing database. Never paste a seed phrase or private key anywhere.</p>
 
-  <p class="promise"><strong>Kestrel never asks for your seed phrase or private key.</strong> Nothing legitimate ever does. If a site, app, "support agent" or airdrop asks for one, it's a scam.</p>
-</div>
+      <div id="result" class="result" aria-live="polite" data-download="#download"></div>
+    </div>
+  </section>
 
-<section id="check">
   <div class="wrap">
-    <h2>What it checks</h2>
-    <p class="sub">The verdict comes from fixed rules, not an AI's opinion. If no check could run, the answer is "Couldn't check", never a false all-clear.</p>
-    <div class="grid3">
-      <div class="card"><h3>Links</h3><p>Lookalike domains (including swapped letters and look-alike characters), claim bait, shorteners, raw IP addresses, and two public phishing databases.</p></div>
-      <div class="card"><h3>Tokens and contracts</h3><p>Honeypots, sell taxes, owner powers to mint, pause or blacklist, fake copies of real tokens, and addresses tied to theft.</p></div>
-      <div class="card"><h3>Contract source</h3><p>Fake claim functions that pull your tokens, approval-for-all in claims, signature permits, <code>delegatecall</code>, self-destruct and owner-controlled fees.</p></div>
-    </div>
-    <div class="feature" style="margin-top:40px">
+    <div class="promises">
       <div>
-        <span class="tag">Approvals</span>
-        <h3>See every approval your wallet has granted</h3>
-        <p>Paste your public wallet address. Kestrel lists the token approvals you've given, riskiest first, with a link to revoke each one. It only ever reads public data.</p>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <p><strong>Never asks for your seed phrase</strong><span>Nothing legitimate ever does. If anything asks, it's a scam.</span></p>
       </div>
-      <div class="shot"><img src="img/approvals.webp" width="1280" height="900" loading="lazy" alt="The Approvals screen listing token approvals for a wallet, riskiest first."></div>
-    </div>
-  </div>
-</section>
-
-<section id="paper">
-  <div class="wrap">
-    <h2>Paper Desk</h2>
-    <p class="sub">Practise trading with paper money against live public prices from BTC Markets or another exchange you pick. It's simulated. Kestrel never asks for exchange API keys, so it can't trade, move or withdraw anything.</p>
-    <div class="feature">
       <div>
-        <ul>
-          <li>Orders walk the exchange's real order book, so fills include slippage, partial fills, fees, lot sizes and minimum order values.</li>
-          <li>Every buy needs a stop. A fixed-rule risk engine sizes it so a stop-out loses at most 0.5% of the account, and pauses new buys after a 3% daily loss or a 15% drawdown.</li>
-          <li>Backtests run the same strategy and risk code over past candles, with spread and market impact added.</li>
-          <li>Live trading isn't part of Kestrel. Software that trades for you can need an Australian financial services licence, so that waits on a lawyer.</li>
-        </ul>
-        <p class="note">Past and simulated results don't predict real results. Many people who trade lose money.</p>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+        <p><strong>Free and open source</strong><span>Every rule is public, so anyone can check how it decides.</span></p>
       </div>
-      <div class="shot"><img src="img/paper.webp" width="1280" height="900" loading="lazy" alt="The Paper Desk with a simulated account value, equity chart, open positions and the order ticket."></div>
-    </div>
-  </div>
-</section>
-
-<section id="ledger">
-  <div class="wrap">
-    <h2>Ledger</h2>
-    <p class="sub">A record of crypto you earn, receive, buy and sell, valued in Australian dollars, with the details the ATO asks you to keep.</p>
-    <div class="feature">
       <div>
-        <ul>
-          <li>Look up the AUD value on the day from an exchange's daily close, or type your own.</li>
-          <li>Log bounty pay and airdrops straight from the Bounties and Airdrops tabs.</li>
-          <li>Export every entry as CSV for your tax agent.</li>
-          <li>Pro adds a summary per financial year: income, capital gains (first in, first out, with the 12-month discount) and losses carried forward.</li>
-        </ul>
-        <p class="note">Estimates for your records, not tax advice.</p>
-      </div>
-      <div class="shot"><img src="img/ledger.webp" width="1280" height="1081" loading="lazy" alt="The Ledger screen with entries in Australian dollars and a financial-year summary."></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Also in the box</h2>
-    <div class="grid3">
-      <div class="card"><h3>Bounties</h3><p>Open paid crypto work from public boards, ranked by reward, competition and time left. You do the work and submit it yourself.</p></div>
-      <div class="card"><h3>Airdrop research</h3><p>Protocols with no token yet, with plain notes on what's known. One wallet, your own decisions. No farming tools.</p></div>
-      <div class="card"><h3>Works with Claude</h3><p>A local MCP server and a Claude Code plugin, so you can ask Claude to check a link with Kestrel's rules.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="download">
-  <div class="wrap">
-    <h2>Download</h2>
-    <p class="sub">Free for Windows, Mac and Linux. Everything stays in a folder on your computer, and you can delete it any time.</p>
-    <div class="downloads">
-      <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">Windows</a>
-      <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">Mac (Apple silicon)</a>
-      <a class="btn" href="https://github.com/monkee123-dash/kestrel/releases/latest">Linux</a>
-    </div>
-    <details>
-      <summary>Windows or Mac says the app is from an unknown developer</summary>
-      <p>Kestrel isn't code-signed yet, so the first time you open it you'll see a warning. On Windows, choose "More info", then "Run anyway". On a Mac, open it once, then go to System Settings, Privacy &amp; Security, and choose "Open Anyway". Only do this for a download from this page or Kestrel's GitHub releases.</p>
-    </details>
-    <details>
-      <summary>Prefer the terminal, or use Claude?</summary>
-      <p>With Python 3.11 or newer: <code>pipx install kestrel-shield</code>, then <code>kestrel serve</code> to open the app, <code>kestrel check &lt;link&gt;</code> in a terminal, or <code>kestrel mcp</code> to use Kestrel's checks from Claude.</p>
-    </details>
-  </div>
-</section>
-
-<section id="pricing">
-  <div class="wrap">
-    <h2>Free, with an optional Pro</h2>
-    <p class="sub">The safety checks are free and always will be. Pro pays for the time it takes to keep Kestrel going.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>Free</h3>
-        <div class="price"><b>A$0</b></div>
-        <ul>
-          <li>Every link, token, contract and approval check</li>
-          <li>Bounties and airdrop research</li>
-          <li>Paper Desk with one strategy and one bot</li>
-          <li>Ledger entries and CSV export</li>
-        </ul>
-      </div>
-      <div class="plan">
-        <h3>Pro</h3>
-        <div class="price"><b>A$19</b> a month, or A$149 a year</div>
-        <ul>
-          <li>Breakout and buy-the-dip paper strategies</li>
-          <li>Up to five paper bots</li>
-          <li>Tax summary per financial year</li>
-          <li>Licence checked on your computer. Nothing is sent anywhere.</li>
-        </ul>
-        <p class="note">The first 100 founding licences are A$199, once, for life.</p>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+        <p><strong>Runs on your computer</strong><span>No account, no sign-up, no analytics.</span></p>
       </div>
     </div>
   </div>
-</section>
 
-<section id="faq">
-  <div class="wrap">
-    <h2>Questions</h2>
-    <details><summary>Does Kestrel see my wallet or my money?</summary><p>No. It never asks for a seed phrase, private key or exchange API key, and it can't sign or send anything. The Approvals tab reads your public address only, the same data anyone can see on a block explorer.</p></details>
-    <details><summary>What leaves my computer?</summary><p>Only requests to the public sources each feature uses. A link or address you check goes to the databases named in its result (such as GoPlus), prices come from the exchange you pick, and bounties come from public job boards. There's no analytics, no account and no tracking. The code is open, so you can check.</p></details>
-    <details><summary>Can it say something is safe when it isn't?</summary><p>Yes, no checker catches everything. Kestrel says what it checked and what it couldn't, and it never shows an all-clear when no check ran. Treat a clean result as "nothing found", not a guarantee.</p></details>
-    <details><summary>Will the Paper Desk make me money?</summary><p>No. It's practice with fake money. It shows realistic fees and slippage so you can see how a plan behaves before risking anything real, and most plans look worse once costs are included.</p></details>
-    <details><summary>Is the Ledger tax advice?</summary><p>No. It keeps your records and estimates the numbers in the ATO's terms. Check them with a registered tax agent.</p></details>
-  </div>
-</section>
+  <section class="band" id="answers">
+    <div class="wrap">
+      <div class="head">
+        <h2>Four honest answers. Never a false all-clear.</h2>
+        <p>Every verdict comes from fixed rules, not an AI's opinion, and it lists exactly what it found and which checks ran.</p>
+      </div>
+      <div class="verdicts">
+        <div class="vcard danger"><h3>Don't sign</h3><p>Clear signs of a scam, such as a fake copy of a real site or an address tied to theft.</p></div>
+        <div class="vcard caution"><h3>Read before signing</h3><p>Something needs a closer look, like a link shortener or a contract owner who can change fees.</p></div>
+        <div class="vcard safe"><h3>No warnings found</h3><p>Nothing matched. That means nothing was found, not a guarantee, so still read what your wallet asks.</p></div>
+        <div class="vcard unknown"><h3>Couldn't check</h3><p>The lookups couldn't run. Kestrel says so, instead of pretending everything is fine.</p></div>
+      </div>
+      <div class="checks-list">
+        <div><h3>Links</h3><p>Lookalike domains, swapped letters and look-alike characters, claim bait, shorteners, raw IP addresses and two public phishing databases.</p></div>
+        <div><h3>Tokens and contracts</h3><p>Honeypots, sell taxes, owner powers to mint, pause or blacklist, fake copies of real tokens and addresses tied to theft.</p></div>
+        <div><h3>Contract source</h3><p>Fake claim functions that pull your tokens, approval-for-all in claims, signature permits, <code>delegatecall</code> and self-destruct.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band deep" id="approvals">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Wallet approvals</span>
+        <h2>See every approval your wallet has granted.</h2>
+        <p>Paste your public address. Kestrel lists the token approvals you've given, riskiest first, with a link to revoke each one. It only ever reads public data.</p>
+      </div>
+      <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/approvals.webp" width="1280" height="900" loading="lazy" alt="The Approvals screen listing token approvals for a wallet, riskiest first."></div>
+    </div>
+  </section>
+
+  <section class="band" id="paper">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Paper trading</span>
+        <h2>Practise trading without risking a cent.</h2>
+        <p>Trade with paper money against live public prices from BTC Markets or another exchange you pick. Kestrel never asks for exchange API keys, so it can't trade, move or withdraw anything.</p>
+      </div>
+      <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/paper.webp" width="1280" height="900" loading="lazy" alt="The Paper Desk with a simulated account value, equity chart, open positions and the order ticket."></div>
+      <div class="facts3">
+        <div><h3>Real order books</h3><p>Fills walk the exchange's order book, so you see slippage, partial fills, fees and minimum order sizes.</p></div>
+        <div><h3>A stop on every buy</h3><p>A fixed-rule risk engine caps a stop-out at 0.5% of the account and pauses buying after a 3% daily loss.</p></div>
+        <div><h3>Backtests with costs</h3><p>Test a strategy on past candles with the same risk rules, plus spread and market impact.</p></div>
+      </div>
+      <p class="fine">Simulated only. Past and simulated results don't predict real results, and many people who trade lose money. Live trading isn't part of Kestrel.</p>
+    </div>
+  </section>
+
+  <section class="band deep" id="ledger">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Tax log</span>
+        <h2>Your crypto records, in Australian dollars.</h2>
+        <p>Log what you earn, receive, buy and sell, valued in AUD on the day, with the details the ATO asks you to keep. Export it all as CSV for your tax agent.</p>
+      </div>
+      <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/ledger.webp" width="1280" height="1081" loading="lazy" alt="The Ledger screen with entries in Australian dollars and a financial-year summary."></div>
+      <p class="fine">Estimates for your records, not tax advice. Pro adds a summary per financial year, with capital gains, the 12-month discount and losses carried forward.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2>Also in the app.</h2>
+      </div>
+      <div class="bento">
+        <div class="tile wide glow">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></div>
+          <h3>Paid crypto work, ranked</h3>
+          <p>Open bounties from public boards, sorted by reward, competition and time left. You do the work and submit it yourself.</p>
+        </div>
+        <div class="tile wide">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>Airdrop research</h3>
+          <p>Protocols with no token yet, with plain notes on what's known. One wallet, your own decisions, no farming tools.</p>
+        </div>
+        <div class="tile">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+          <h3>A weekly digest</h3>
+          <p>New bounties, airdrop notes and anything worth a look, on one screen.</p>
+        </div>
+        <div class="tile">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
+          <h3>Works with Claude</h3>
+          <p>A local MCP server and a Claude Code plugin let Claude check links with Kestrel's rules.</p>
+        </div>
+        <div class="tile">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-5-6-5M12 19h8"/></svg></div>
+          <h3>Terminal friendly</h3>
+          <p>Every check also runs from the command line with <code>kestrel check</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="download">
+    <div class="wrap">
+      <div class="get">
+        <h2>Get Kestrel for your computer.</h2>
+        <p>Free for Windows, Mac and Linux. Everything stays in one folder on your computer, and you can delete it any time.</p>
+        <div class="downloads">
+          <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>Windows</a>
+          <a class="btn primary" href="https://github.com/monkee123-dash/kestrel/releases/latest">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.4 2.9 2.4s1.6-.8 3-.8 1.8.8 3 .8 2-1.1 2.8-2.3c.9-1.3 1.2-2.6 1.3-2.6-.1 0-2.6-1-2.6-4zM14.1 5.6c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>Mac (Apple silicon)</a>
+          <a class="btn" href="https://github.com/monkee123-dash/kestrel/releases/latest">Linux</a>
+        </div>
+        <details>
+          <summary>Windows or Mac says the app is from an unknown developer</summary>
+          <p>Kestrel isn't code-signed yet, so the first time you open it you'll see a warning. On Windows, choose "More info", then "Run anyway". On a Mac, open it once, then go to System Settings, Privacy &amp; Security, and choose "Open Anyway". Only do this for a download from this page or Kestrel's GitHub releases.</p>
+        </details>
+        <details>
+          <summary>Prefer the terminal, or use Claude?</summary>
+          <p>With Python 3.11 or newer: <code>pipx install kestrel-shield</code>, then <code>kestrel serve</code> to open the app, <code>kestrel check &lt;link&gt;</code> in a terminal, or <code>kestrel mcp</code> to use Kestrel's checks from Claude.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band deep" id="pricing">
+    <div class="wrap">
+      <div class="head">
+        <h2>Free, with an optional Pro.</h2>
+        <p>The safety checks are free and always will be. Pro pays for the time it takes to keep Kestrel going.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <div class="price"><b>A$0</b>forever</div>
+          <ul>
+            <li>Every link, token, contract and approval check</li>
+            <li>Bounties and airdrop research</li>
+            <li>Paper trading with one strategy and one bot</li>
+            <li>Tax log entries and CSV export</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <h3>Pro</h3>
+          <div class="price"><b>A$19</b>a month, or A$149 a year</div>
+          <ul>
+            <li>Breakout and buy-the-dip paper strategies</li>
+            <li>Up to five paper bots</li>
+            <li>Tax summary for each financial year</li>
+            <li>Licence checked on your computer, with nothing sent anywhere</li>
+          </ul>
+          <p class="note">The first 100 founding licences are A$199, once, for life.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="narrow">
+      <div class="head"><h2>Questions.</h2></div>
+      <details><summary>Does Kestrel see my wallet or my money?</summary><p>No. It never asks for a seed phrase, private key or exchange API key, and it can't sign or send anything. The Approvals tab reads your public address only, the same data anyone can see on a block explorer.</p></details>
+      <details><summary>What leaves my computer?</summary><p>Only requests to the public sources each feature uses. A link or address you check goes to the databases named in its result (such as GoPlus), prices come from the exchange you pick, and bounties come from public job boards. There's no analytics, no account and no tracking. The code is open, so you can check.</p></details>
+      <details><summary>Can it say something is safe when it isn't?</summary><p>Yes, no checker catches everything. Kestrel says what it checked and what it couldn't, and it never shows an all-clear when no check ran. Treat a clean result as "nothing found", not a guarantee.</p></details>
+      <details><summary>Will paper trading make me money?</summary><p>No. It's practice with fake money. It shows realistic fees and slippage so you can see how a plan behaves before risking anything real, and most plans look worse once costs are included.</p></details>
+      <details><summary>Is the tax log tax advice?</summary><p>No. It keeps your records and estimates the numbers in the ATO's terms. Check them with a registered tax agent.</p></details>
+    </div>
+  </section>
+</main>
 
 <footer>
   <div class="wrap">
+    <div class="row">
+      <a class="brand" href="./"><img src="favicon.svg" alt="">Kestrel</a>
+      <nav aria-label="Footer">
+        <a href="check/">Check a link</a>
+        <a href="https://github.com/monkee123-dash/kestrel">Source</a>
+        <a href="https://github.com/monkee123-dash/kestrel/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/monkee123-dash/kestrel/blob/main/SECURITY.md">Report a security issue</a>
+      </nav>
+    </div>
     <p>Kestrel is open source under the Apache 2.0 licence. Made in Australia.</p>
     <p>Kestrel is general information and software, not financial, legal or tax advice. It doesn't recommend any coin, exchange or trade, and it has no affiliate links. Paper trading results are simulated.</p>
-    <p><a href="https://github.com/monkee123-dash/kestrel">Source</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/SECURITY.md">Report a security issue</a></p>
   </div>
 </footer>
-<script>
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-</script>
+
+<script type="module" src="check/app.js"></script>
 </body>
 </html>
