@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a link · Kestrel</title>
+<meta name="description" content="Paste a crypto link and see whether it shows signs of a scam before you connect your wallet. Free, runs in your browser, no sign-up.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#1d4e74">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="">Kestrel</a>
+    <nav class="links" aria-label="Site">
+      <a href="./" aria-current="page">Check a link</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/monkee123-dash/kestrel">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="checker">
+    <h1>Check a link before you sign.</h1>
+    <p class="lede">Paste a link from a DM, an email or a post. Kestrel tells you in plain English whether it shows signs of a scam, and why.</p>
+
+    <form class="ask" id="ask" autocomplete="off">
+      <label for="link" class="sr-only">Link to check</label>
+      <input id="link" name="link" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="uniswap-airdrop-claim.com" required>
+      <button type="submit" id="go">Check</button>
+    </form>
+    <div class="examples">Try:
+      <button type="button" data-example="uniswap-airdrop-claim.com">uniswap-airdrop-claim.com</button>
+      <button type="button" data-example="https://metаmask.io">metаmask.io</button>
+      <button type="button" data-example="app.uniswap.org">app.uniswap.org</button>
+    </div>
+    <p class="privacy">This runs in your browser. There's no Kestrel server and no tracking. The link is compared with ScamSniffer's public scam list on this page, and sent to GoPlus's phishing database. Never paste a seed phrase or private key anywhere.</p>
+
+    <div id="result" class="result" aria-live="polite"></div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Kestrel's checks can miss things. A clean result means nothing was found, not that a site is safe. General information, not financial advice.</p>
+    <p><a href="../">About Kestrel</a> · <a href="https://github.com/monkee123-dash/kestrel">Source</a> · <a href="https://github.com/monkee123-dash/kestrel/blob/main/SECURITY.md">What leaves your computer</a></p>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

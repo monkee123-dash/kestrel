@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { api2, type RadarResult } from "../api";
+import { api2, type Listing, type RadarResult } from "../api";
 import { BountyItem } from "../components/BountyItem";
 import { ProfileEditor } from "../components/ProfileEditor";
 import { SourceLine } from "../components/SourceLine";
 
-export function BountiesView() {
+export function BountiesView({ onLog }: { onLog: (item: Listing) => void }) {
   const [data, setData] = useState<RadarResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,7 +67,7 @@ export function BountiesView() {
       {data && data.listings.length > 0 && (
         <ul className="bounties">
           {data.listings.slice(0, shown).map((item) => (
-            <BountyItem key={item.id} item={item} />
+            <BountyItem key={item.id} item={item} onLog={onLog} />
           ))}
         </ul>
       )}

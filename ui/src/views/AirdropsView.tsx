@@ -3,7 +3,7 @@ import { api2, type AirdropsResult, type Protocol, type WatchRow } from "../api"
 import { SourceLine } from "../components/SourceLine";
 import { pct, usd } from "../format";
 
-function WatchItem({ row, onChange }: { row: WatchRow; onChange: () => void }) {
+function WatchItem({ row, onChange, onLog }: { row: WatchRow; onChange: () => void; onLog: (row: WatchRow) => void }) {
   const [notes, setNotes] = useState(row.notes);
   return (
     <li className="watch">
@@ -22,6 +22,9 @@ function WatchItem({ row, onChange }: { row: WatchRow; onChange: () => void }) {
             onChange={(e) => void api2.updateWatch(row.slug, { last_used: e.target.value }).then(onChange)}
           />
         </label>
+        <button className="link-button small" onClick={() => onLog(row)}>
+          Received an airdrop? Log it
+        </button>
         <button className="link-button small" onClick={() => void api2.unwatch(row.slug).then(onChange)}>
           Remove
         </button>
@@ -93,7 +96,7 @@ function ProtocolRow({ p, onWatch, onCheck }: { p: Protocol; onWatch: () => void
   );
 }
 
-export function AirdropsView({ onCheck }: { onCheck: (url: string) => void }) {
+export function AirdropsView({ onCheck, onLog }: { onCheck: (url: string) => void; onLog: (row: WatchRow) => void }) {
   const [data, setData] = useState<AirdropsResult | null>(null);
   const [watch, setWatch] = useState<WatchRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +134,7 @@ export function AirdropsView({ onCheck }: { onCheck: (url: string) => void }) {
           <h2 className="section-title">Your watchlist</h2>
           <ul className="watchlist">
             {watch.map((w) => (
-              <WatchItem key={w.slug} row={w} onChange={() => void load()} />
+              <WatchItem key={w.slug} row={w} onChange={() => void load()} onLog={onLog} />
             ))}
           </ul>
         </>

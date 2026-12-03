@@ -33,6 +33,8 @@ class Settings:
     default_chain: str = "1"
     wallet: str = ""  # one public address; Kestrel never needs a private key
     skills: list[str] = field(default_factory=list)
+    paper_disclosure_ack: int = 0  # version of the Paper Desk risk notice the user agreed to
+    business_trader: bool = False  # Ledger: trading as a business (no CGT discount)
 
     @classmethod
     def load(cls, home: Path | None = None) -> Settings:

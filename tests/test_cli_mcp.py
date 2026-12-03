@@ -27,3 +27,44 @@ async def test_mcp_tools_are_registered() -> None:
 
     names = {t.name for t in await server.list_tools()}
     assert {"shield_check", "shield_approvals", "shield_supported_chains", "bounties_find", "airdrops_scout"} <= names
+    assert {"paper_status", "paper_backtest", "ledger_summary"} <= names
+
+
+def test_cli_ledger_and_pro(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("KESTREL_HOME", str(tmp_path))
+    assert main(["ledger", "summary"]) == 0
+    assert "empty" in capsys.readouterr().out
+    assert main(["pro", "status"]) == 0
+    assert "free version" in capsys.readouterr().out
+    assert main(["paper", "status"]) == 0
+    assert "No paper account" in capsys.readouterr().out
+
+
+async def test_doctor_reports_each_failure_without_stopping() -> None:
+    from kestrel.doctor import Skip, run_checks
+
+    async def ok() -> str:
+        return "fine"
+
+    async def boom() -> str:
+        raise ConnectionError("blocked")
+
+    async def skip() -> str:
+        raise Skip("no key")
+
+    async def slow() -> str:
+        import asyncio
+
+        await asyncio.sleep(5)
+        return "late"
+
+    results = await run_checks([("a", ok), ("b", boom), ("c", skip), ("d", slow)], time_limit=0.2)
+    assert [r.status for r in results] == ["ok", "fail", "skip", "fail"]
+    assert "blocked" in results[1].detail and "No answer" in results[3].detail
+
+
+def test_doctor_lists_every_live_source() -> None:
+    from kestrel.doctor import default_checks
+
+    names = [n for n, _ in default_checks()]
+    assert "BTC Markets (paper trading)" in names and "GoPlus token checks" in names and len(names) == 12

@@ -21,6 +21,8 @@ SCAM_LINKS = [
     "https://www.jupiter-airdrop.io",
     "revoke-cash.com",
     "hyperliquid-points.xyz",
+    "uni-swap.org",
+    "https://meta-mask.io/download",
 ]
 
 # Links Shield should warn about (CAUTION or worse), though not necessarily DANGER.
@@ -41,6 +43,9 @@ LEGIT_LINKS = [
     "docs.arbitrum.io",
     "https://www.coingecko.com/en/coins/ethereum",
     "superteam.fun/earn",
+    "https://finance.yahoo.com/quote/BTC-USD",
+    "https://www.zksync.io",
+    "rabbit-hole.gg",
 ]
 
 DRAINER_CLAIM = """

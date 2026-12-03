@@ -82,6 +82,10 @@ BAIT_WORDS = (
 # site like "ledgerinsights.com" isn't flagged as imitating Ledger.
 COMMON_WORD_BRANDS = {"ledger", "phantom", "optimism", "jupiter", "revoke", "blur", "lido"}
 
+# Ordinary words that happen to be one or two letters from a brand name. A host made
+# of these isn't a lookalike: "finance.yahoo.com" isn't imitating Binance.
+NEAR_MISS_WORDS = {"finance", "tremor", "trevor", "rabbit", "rabbi", "tabby", "gabby", "starlet"}
+
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "tiny.cc"}
 
 LOW_REPUTATION_TLDS = {"top", "click", "icu", "cfd", "sbs", "buzz", "monster", "rest", "cyou", "lol", "quest"}
@@ -214,7 +218,8 @@ def impersonated_brand(parsed: ParsedUrl) -> str | None:
         return None
     labels = [skeleton(x) for x in parsed.host.split(".")[:-1]]
     tokens = [t for label in labels for t in label.replace("_", "-").split("-") if t]
-    joined = "".join(labels)
+    # Hyphens and underscores dropped, so "meta-mask.io" and "uni_swap.org" still match.
+    joined = "".join(tokens)
     for brand in OFFICIAL_DOMAINS:
         if len(brand) >= 5 and brand not in COMMON_WORD_BRANDS and brand in joined:
             return brand
@@ -222,6 +227,8 @@ def impersonated_brand(parsed: ParsedUrl) -> str | None:
             if token == brand:
                 return brand
             limit = 1 if len(brand) <= 6 else 2
+            if token in NEAR_MISS_WORDS:
+                continue
             if len(brand) >= 5 and abs(len(token) - len(brand)) <= limit and edit_distance(token, brand) <= limit:
                 return brand
     return None

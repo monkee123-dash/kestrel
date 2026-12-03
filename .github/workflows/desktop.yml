@@ -1,0 +1,105 @@
+name: Desktop app
+
+# Builds the desktop app for Windows, macOS and Linux, and checks each build starts.
+# On a version tag (v0.4.0, ...) the installers are attached to a GitHub release.
+# The builds aren't code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn
+# on first open. The README explains how to open them.
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "src/**"
+      - "packaging/**"
+      - "pyproject.toml"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: macos
+          - os: ubuntu-22.04
+            label: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install ".[desktop]" pyinstaller
+      - name: Build
+        run: pyinstaller packaging/kestrel.spec --noconfirm
+      - name: Version
+        id: v
+        shell: bash
+        run: echo "version=$(python -c 'import kestrel; print(kestrel.__version__)')" >> "$GITHUB_OUTPUT"
+
+      - name: Self-check (Windows)
+        if: matrix.label == 'windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\Kestrel\Kestrel.exe -ArgumentList "--self-check" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:APPDATA\Kestrel\kestrel-app.log" -ErrorAction SilentlyContinue; exit 1 }
+      - name: Installer (Windows)
+        if: matrix.label == 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=${{ steps.v.outputs.version }}" packaging\kestrel.iss
+
+      - name: Self-check (macOS)
+        if: matrix.label == 'macos'
+        run: dist/Kestrel.app/Contents/MacOS/Kestrel --self-check
+      - name: Disk image (macOS)
+        if: matrix.label == 'macos'
+        run: |
+          hdiutil create -volname Kestrel -srcfolder dist/Kestrel.app -ov -format UDZO \
+            "dist/Kestrel-${{ steps.v.outputs.version }}-macos-arm64.dmg"
+
+      - name: Self-check and archive (Linux)
+        if: matrix.label == 'linux'
+        run: |
+          dist/Kestrel/kestrel --self-check
+          tar -C dist -czf "dist/Kestrel-${{ steps.v.outputs.version }}-linux-x64.tar.gz" Kestrel
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-${{ matrix.label }}
+          path: |
+            dist/*-setup.exe
+            dist/*.dmg
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Attach installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Kestrel ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" out/* --clobber
