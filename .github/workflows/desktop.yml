@@ -102,4 +102,10 @@ jobs:
         run: |
           gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Kestrel ${GITHUB_REF_NAME#v}" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" out/* --clobber
+          # Copies with fixed names, so the website can link to
+          # releases/latest/download/<name> and never needs a version bump.
+          mkdir stable
+          cp out/*-windows-setup.exe stable/Kestrel-windows-setup.exe
+          cp out/*-macos-arm64.dmg stable/Kestrel-macos-arm64.dmg
+          cp out/*-linux-x64.tar.gz stable/Kestrel-linux-x64.tar.gz
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" out/* stable/* --clobber

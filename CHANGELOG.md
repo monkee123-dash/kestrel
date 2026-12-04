@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-04)
 
 Paper trading, a tax log for Australians, and Kestrel Pro.
 
