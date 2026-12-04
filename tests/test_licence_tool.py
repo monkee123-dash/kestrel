@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import shutil
 from pathlib import Path
 
@@ -23,6 +24,9 @@ def test_keygen_install_then_issue(tmp_path: Path, capsys: pytest.CaptureFixture
     tool = load_tool()
     lic_copy = tmp_path / "licence.py"
     shutil.copy(ROOT / "src" / "kestrel" / "pro" / "licence.py", lic_copy)
+    # Start from no keys, whatever the real file holds.
+    text = re.sub(r"^PUBLIC_KEYS: .*$", "PUBLIC_KEYS: tuple[str, ...] = ()", lic_copy.read_text(), flags=re.M)
+    lic_copy.write_text(text)
     tool.LICENCE_PY = lic_copy
     tool.install_public_key("AAAA", lic_copy)
     tool.install_public_key("BBBB", lic_copy)

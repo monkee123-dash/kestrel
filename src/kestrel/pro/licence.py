@@ -27,7 +27,7 @@ LICENCE_FILE = "licence.key"
 # the key pair on their own computer with ``tools/licence_tool.py keygen`` and pastes the
 # public half here before release. More than one entry lets old keys keep working after
 # the signing key is rotated.
-PUBLIC_KEYS: tuple[str, ...] = ()
+PUBLIC_KEYS: tuple[str, ...] = ("Dz92Er0zWDLJA9i4N6yKAHiiRnT6MzCtF7SQ1S7ThbY=",)
 
 BUY_URL = ""  # set at launch
 
