@@ -12,17 +12,33 @@ import { LedgerView, type LedgerPrefill } from "./views/LedgerView";
 
 type Tab = "today" | "check" | "bounties" | "airdrops" | "paper" | "ledger" | "approvals" | "history" | "setup";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "today", label: "This week" },
-  { id: "check", label: "Check" },
-  { id: "bounties", label: "Bounties" },
-  { id: "airdrops", label: "Airdrops" },
-  { id: "paper", label: "Paper Desk" },
-  { id: "ledger", label: "Ledger" },
-  { id: "approvals", label: "Approvals" },
-  { id: "history", label: "History" },
-  { id: "setup", label: "Setup" },
+const GROUPS: { label?: string; tabs: { id: Tab; label: string }[] }[] = [
+  { tabs: [{ id: "today", label: "Home" }] },
+  {
+    label: "Stay safe",
+    tabs: [
+      { id: "check", label: "Check" },
+      { id: "approvals", label: "Approvals" },
+      { id: "history", label: "History" },
+    ],
+  },
+  {
+    label: "Find work",
+    tabs: [
+      { id: "bounties", label: "Bounties" },
+      { id: "airdrops", label: "Airdrops" },
+    ],
+  },
+  {
+    label: "Practise and record",
+    tabs: [
+      { id: "paper", label: "Paper Desk" },
+      { id: "ledger", label: "Ledger" },
+    ],
+  },
+  { tabs: [{ id: "setup", label: "Setup" }] },
 ];
+const TABS = GROUPS.flatMap((g) => g.tabs);
 
 function Mark() {
   return (
@@ -50,19 +66,25 @@ export function App() {
       if (TABS.some((t) => t.id === hash)) setTab(hash);
     };
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onHash);
+    };
   }, []);
 
-  useEffect(() => {
+  const loadHealth = useCallback(() => {
     api
       .health()
       .then(setHealth)
       .catch((e: Error) => setEngineError(e.message));
   }, []);
+  useEffect(loadHealth, [loadHealth]);
 
   const go = (next: Tab) => {
     setTab(next);
-    window.history.replaceState(null, "", `#${next}`);
+    window.history.pushState(null, "", `#${next}`);
+    window.scrollTo(0, 0);
   };
 
   return (
@@ -73,15 +95,20 @@ export function App() {
           <span>Kestrel</span>
         </div>
         <nav aria-label="Main">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className="nav-item"
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => go(t.id)}
-            >
-              {t.label}
-            </button>
+          {GROUPS.map((g) => (
+            <div key={g.tabs[0].id} className="nav-group" role="group" aria-label={g.label}>
+              {g.label && <p className="nav-label">{g.label}</p>}
+              {g.tabs.map((t) => (
+                <button
+                  key={t.id}
+                  className="nav-item"
+                  aria-current={tab === t.id ? "page" : undefined}
+                  onClick={() => go(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <p className="rail-note">
@@ -96,7 +123,15 @@ export function App() {
             {engineError}
           </div>
         )}
-        {tab === "today" && <TodayView go={go} />}
+        {tab === "today" && (
+          <TodayView
+            go={go}
+            onCheck={(target) => {
+              setPrefill(target);
+              go("check");
+            }}
+          />
+        )}
         {tab === "check" && (
           <CheckView
             health={health}
@@ -104,6 +139,7 @@ export function App() {
             onConsumeInitial={() => setReopened(null)}
             prefill={prefill}
             onConsumePrefill={() => setPrefill(null)}
+            onOpenApprovals={() => go("approvals")}
           />
         )}
         {tab === "bounties" && (
@@ -143,7 +179,7 @@ export function App() {
             }}
           />
         )}
-        {tab === "setup" && <SetupView health={health} />}
+        {tab === "setup" && <SetupView health={health} onKeysChanged={loadHealth} />}
       </main>
     </div>
   );

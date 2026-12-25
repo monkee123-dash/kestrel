@@ -18,11 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from kestrel.shield import url_check  # noqa: E402
+from kestrel.shield import onchain, signing, url_check  # noqa: E402
+from tests import signing_cases  # noqa: E402
 from tests.scam_set import LEGIT_LINKS, SCAM_LINKS, SUSPICIOUS_LINKS  # noqa: E402
 
 RULES_JS = ROOT / "docs" / "check" / "rules.js"
 CASES_JSON = ROOT / "tests" / "web" / "url_cases.json"
+SIGNING_JSON = ROOT / "tests" / "web" / "signing_cases.json"
 
 # Extra links that exercise the trickier rules: accents, multi-letter look-alikes,
 # punycode typed directly, two-part suffixes, IPv6, ports, paths and odd casing.
@@ -53,6 +55,25 @@ EXTRA_LINKS = [
     "https://zksync.io",
     "https://zk-sync.io",
     "https://pancakeswap.finance.sbs",
+    "fantom.foundation",
+    "behance.net",
+    "optimism.blockscout.com",
+    "ledger.swiss",
+    "ledger-support.com",
+    "coinbosa.com",
+    "vote-defi.com",
+    "some-app.pages.dev",
+    "someone.github.io",
+    "swap-someone.github.io",
+    "uniswap.vercel.app",
+    "1inchz.io",
+    "linch.io",
+    "merlinchain.io",
+    "trustwallet-connect.com",
+    "zkverify.io",
+    "reclaim-disclaimer.org",
+    "goerli.lineascan.build",
+    "wp.me/abc",
 ]
 
 
@@ -61,6 +82,13 @@ def rules_js() -> str:
         "OFFICIAL_DOMAINS": url_check.OFFICIAL_DOMAINS,
         "DISPLAY_NAMES": url_check.DISPLAY_NAMES,
         "BAIT_WORDS": list(url_check.BAIT_WORDS),
+        "BAIT_EXCEPTIONS": list(url_check.BAIT_EXCEPTIONS),
+        "CRYPTO_WORDS": sorted(url_check.CRYPTO_WORDS),
+        "FREE_HOSTS": sorted(url_check.FREE_HOSTS),
+        "PUBLISHING_HOSTS": sorted(url_check.PUBLISHING_HOSTS),
+        "EXACT_ONLY_BRANDS": sorted(url_check.EXACT_ONLY_BRANDS),
+        "MULTI_BRAND_SITES": sorted(url_check.MULTI_BRAND_SITES),
+        "NEW_DOMAIN_DAYS": url_check.NEW_DOMAIN_DAYS,
         "COMMON_WORD_BRANDS": sorted(url_check.COMMON_WORD_BRANDS),
         "NEAR_MISS_WORDS": sorted(url_check.NEAR_MISS_WORDS),
         "SHORTENERS": sorted(url_check.SHORTENERS),
@@ -68,6 +96,16 @@ def rules_js() -> str:
         "TWO_PART_SUFFIXES": sorted(url_check.TWO_PART_SUFFIXES),
         "HOMOGLYPHS": {chr(k): v for k, v in sorted(url_check.HOMOGLYPHS.items())},
         "MULTI_GLYPHS": [list(p) for p in url_check.MULTI_GLYPHS],
+        "SIGNING": {
+            "KNOWN_CONTRACTS": signing.KNOWN_CONTRACTS,
+            "SAFE_BATCHERS": sorted(signing.SAFE_BATCHERS),
+            "TOKENS": signing.TOKENS,
+            "BAIT_FUNCTIONS": signing.BAIT_FUNCTIONS,
+            "HARMLESS_FUNCTIONS": signing.HARMLESS_FUNCTIONS,
+            "ARGUMENTS": signing.ARGUMENTS,
+            "ADDRESS_DANGER": list(onchain.ADDRESS_DANGER.items()),
+            "ETHER": sorted(signing._ETHER),
+        },
     }
     body = json.dumps(data, ensure_ascii=False, indent=2)
     return (
@@ -89,14 +127,36 @@ def cases_json() -> str:
                 "registrable": parsed.registrable,
                 "official": url_check.official_brand(parsed.host),
                 "imitates": url_check.impersonated_brand(parsed),
-                "codes": sorted(f.code for f in url_check.offline_findings(parsed)),
+                "own_registration": url_check.has_own_registration(parsed),
+                "findings": [[f.code, f.severity.value, f.title, f.detail] for f in url_check.offline_findings(parsed)],
             }
         )
     return json.dumps(cases, ensure_ascii=False, indent=1) + "\n"
 
 
+def signing_json() -> str:
+    cases = []
+    for name, request, verdict, _ in signing_cases.CASES:
+        out = signing.explain(request, now=signing_cases.NOW)
+        cases.append(
+            {
+                "name": name,
+                "request": request,
+                "verdict": verdict,
+                "title": out.title,
+                "facts": out.facts,
+                "chain_id": out.chain_id,
+                "counterparties": out.counterparties,
+                "grants_access": out.grants_access,
+                "findings": [[f.code, f.severity.value, f.title, f.detail] for f in out.findings],
+            }
+        )
+    data = {"now": signing_cases.NOW, "cases": cases, "unreadable": signing_cases.UNREADABLE}
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
 def main() -> int:
-    outputs = {RULES_JS: rules_js(), CASES_JSON: cases_json()}
+    outputs = {RULES_JS: rules_js(), CASES_JSON: cases_json(), SIGNING_JSON: signing_json()}
     if "--check" in sys.argv:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         for p in stale:

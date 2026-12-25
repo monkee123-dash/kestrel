@@ -16,6 +16,7 @@ from kestrel.bounties.sources import (
     GITHUB_API,
     SUPERTEAM_BASE,
     github_listing,
+    is_noise,
     parse_usd_amount,
     repo_trust_warning,
     superteam_listing,
@@ -23,6 +24,7 @@ from kestrel.bounties.sources import (
 )
 
 NOW = datetime(2026, 11, 28, tzinfo=UTC)
+TOMORROW_WEEK = datetime.now(UTC) + timedelta(days=8)  # for tests that go through the real clock
 
 
 def st_raw(**over: object) -> dict[str, object]:
@@ -93,6 +95,30 @@ def test_github_listing() -> None:
         }
     )
     assert item.reward_usd == 300 and item.sponsor == "org/repo" and item.kind == "issue"
+
+
+@pytest.mark.parametrize(
+    ("title", "labels", "noise"),
+    [
+        ("[BOUNTY $50] some-dev/bounty-bot#142 — [Web3] fix", ["bounty"], True),
+        ("[BOUNTY $50] SomeDev1/agent-kit: add retries", ["bounty"], True),
+        ("[BOUNTY $200] CI/CD pipeline for releases", ["bounty"], False),
+        ("[radar] SN open bounty 2026-12-25T06:23", ["radar", "bounty"], True),
+        ("[Standing][$0] Check the docs", ["zero-bounty"], True),
+        ("Task pays $0", ["bounty"], True),
+        ("Add CLI flag for export ($300)", ["bounty"], False),
+        ("Fix #142: crash on start $0.5k", ["bounty"], False),
+    ],
+)
+def test_reposts_and_empty_bounties_are_noise(title: str, labels: list[str], noise: bool) -> None:
+    assert is_noise({"title": title, "labels": [{"name": x} for x in labels]}) is noise
+
+
+def test_absurd_amounts_are_not_rewards() -> None:
+    assert parse_usd_amount("[BOUNTY $7.47274e+51] something") is None
+    assert parse_usd_amount("Pays $50.") == 50
+    item = github_listing({"id": 1, "title": "Get $99,000,000", "labels": []})
+    assert item.reward_usd is None
 
 
 def test_tag_skills() -> None:
@@ -199,7 +225,9 @@ def superteam_ok(listings: list[dict[str, object]]) -> httpx.Response:
 
 @respx.mock(assert_all_mocked=False)
 def test_bounties_today_and_profile_api(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
-    respx_mock.get(f"{SUPERTEAM_BASE}/api/listings/live").mock(return_value=superteam_ok([st_raw()]))
+    respx_mock.get(f"{SUPERTEAM_BASE}/api/listings/live").mock(
+        return_value=superteam_ok([st_raw(deadline=TOMORROW_WEEK.isoformat())])
+    )
     respx_mock.get(f"{GITHUB_API}/search/issues").mock(return_value=httpx.Response(403, json={"message": "rate limited"}))
     respx_mock.get(DEFILLAMA_PROTOCOLS).mock(return_value=httpx.Response(200, json=[proto()]))
     with TestClient(create_app(home=tmp_path)) as c:

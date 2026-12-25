@@ -5,14 +5,21 @@
 // tests/web/parity.test.mjs checks both give the same findings for every test link.
 
 import { RULES } from "./rules.js";
+import { day, explain, looksLikeRequest, short } from "./signing.js";
 
 const SOURCE = "Kestrel link rules";
 const SCAMSNIFFER_URL = "https://raw.githubusercontent.com/scamsniffer/scam-database/main/blacklist/domains.json";
-const GOPLUS_URL = "https://api.gopluslabs.io/api/v1/phishing_site";
+const METAMASK_URL = "https://raw.githubusercontent.com/MetaMask/eth-phishing-detect/main/src/config.json";
+const GOPLUS_URL = "https://api.gopluslabs.io/api/v1";
+const RDAP_URL = "https://rdap.org/domain";
 
 const BRANDS = Object.keys(RULES.OFFICIAL_DOMAINS);
 const COMMON_WORD_BRANDS = new Set(RULES.COMMON_WORD_BRANDS);
 const NEAR_MISS_WORDS = new Set(RULES.NEAR_MISS_WORDS);
+const EXACT_ONLY_BRANDS = new Set(RULES.EXACT_ONLY_BRANDS);
+const MULTI_BRAND_SITES = new Set(RULES.MULTI_BRAND_SITES);
+const CRYPTO_WORDS = new Set(RULES.CRYPTO_WORDS);
+const PUBLISHING_HOSTS = new Set(RULES.PUBLISHING_HOSTS);
 const SHORTENERS = new Set(RULES.SHORTENERS);
 const LOW_REPUTATION_TLDS = new Set(RULES.LOW_REPUTATION_TLDS);
 const TWO_PART_SUFFIXES = new Set(RULES.TWO_PART_SUFFIXES);
@@ -139,23 +146,55 @@ export function editDistance(a, b) {
   return rows[a.length][b.length];
 }
 
-export function impersonatedBrand(parsed) {
-  if (officialBrand(parsed.host)) return null;
-  const labels = parsed.host.split(".").slice(0, -1).map(skeleton);
-  const tokens = labels.flatMap((l) => l.replaceAll("_", "-").split("-")).filter(Boolean);
+export function freeHost(parsed) {
+  return RULES.FREE_HOSTS.find((h) => parsed.host.endsWith("." + h)) ?? null;
+}
+
+function hostTokens(parsed) {
+  const ending = freeHost(parsed);
+  const stem = parsed.host.slice(0, ending ? -ending.length - 1 : Math.max(parsed.host.lastIndexOf("."), 0));
+  return stem.split(/[-_.]/).filter(Boolean);
+}
+
+function hasBait(text) {
+  for (const word of RULES.BAIT_EXCEPTIONS) text = text.split(word).join("");
+  return RULES.BAIT_WORDS.find((w) => text.includes(w)) ?? null;
+}
+
+// The brand a host imitates and how sure that is: [brand, "danger" | "caution"], or null.
+export function imitation(parsed) {
+  if (officialBrand(parsed.host) || MULTI_BRAND_SITES.has(parsed.registrable)) return null;
+  const words = hostTokens(parsed);
+  const tokens = words.map(skeleton);
   const joined = tokens.join("");
+  const rawJoined = words.join("");
+  let loose = null;
   for (const brand of BRANDS) {
-    if (brand.length >= 5 && !COMMON_WORD_BRANDS.has(brand) && joined.includes(brand)) return brand;
-    for (const token of tokens) {
-      if (token === brand) return brand;
-      if (NEAR_MISS_WORDS.has(token)) continue;
-      const limit = brand.length <= 6 ? 1 : 2;
-      if (brand.length >= 5 && Math.abs(token.length - brand.length) <= limit && editDistance(token, brand) <= limit) {
-        return brand;
+    const target = skeleton(brand);
+    const common = COMMON_WORD_BRANDS.has(brand);
+    const exact = EXACT_ONLY_BRANDS.has(brand);
+    if (brand.length >= 5 && !common && (rawJoined.includes(brand) || (!exact && joined.includes(target)))) return [brand, "danger"];
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i];
+      const token = tokens[i];
+      if (token === target || word === brand) {
+        const lure = word !== brand || hasBait(parsed.host) || freeHost(parsed) || words.some((w) => CRYPTO_WORDS.has(w));
+        if (!common || lure) return [brand, "danger"];
+        loose ??= brand;
+        continue;
       }
+      if (NEAR_MISS_WORDS.has(word) || NEAR_MISS_WORDS.has(token) || brand.length < 5 || exact) continue;
+      const distance = Math.abs(token.length - target.length) <= 2 ? editDistance(token, target) : 9;
+      if (distance === 1 && brand.length >= 6 && !common) return [brand, "danger"];
+      if (distance === 2 && brand.length >= 9) return [brand, "danger"];
+      if (distance === 1 || (distance === 2 && brand.length >= 7 && !common)) loose ??= brand;
     }
   }
-  return null;
+  return loose ? [loose, "caution"] : null;
+}
+
+export function impersonatedBrand(parsed) {
+  return imitation(parsed)?.[0] ?? null;
 }
 
 function isIp(host) {
@@ -167,16 +206,25 @@ const finding = (code, severity, title, detail, source = SOURCE) => ({ code, sev
 
 export function offlineFindings(parsed) {
   const out = [];
-  const brand = impersonatedBrand(parsed);
-  if (brand) {
+  const hit = imitation(parsed);
+  if (hit) {
+    const [brand, severity] = hit;
+    const who = displayName(brand);
     const official = RULES.OFFICIAL_DOMAINS[brand].join(", ");
     out.push(
-      finding(
-        "url.lookalike",
-        "danger",
-        `This site imitates ${displayName(brand)}`,
-        `The address looks like ${displayName(brand)} but isn't one of its official sites (${official}). Fake copies of popular apps are the most common way wallets get drained.`,
-      ),
+      severity === "danger"
+        ? finding(
+            "url.lookalike",
+            "danger",
+            `This site imitates ${who}`,
+            `The address looks like ${who} but isn't one of its official sites (${official}). Fake copies of popular apps are the most common way wallets get drained.`,
+          )
+        : finding(
+            "url.lookalike",
+            "caution",
+            `The address resembles ${who}`,
+            `It isn't one of ${who}'s official sites (${official}). It may be an unrelated site with a similar name. If you expected ${who}, don't use it.`,
+          ),
     );
   }
   if (parsed.host !== parsed.asciiHost) {
@@ -189,15 +237,37 @@ export function offlineFindings(parsed) {
       ),
     );
   }
-  if (!officialBrand(parsed.host)) {
-    const hit = RULES.BAIT_WORDS.find((w) => parsed.host.includes(w));
-    if (hit) {
+  if (!officialBrand(parsed.host) && !MULTI_BRAND_SITES.has(parsed.registrable)) {
+    const bait = hasBait(parsed.host);
+    const lures = [...new Set(hostTokens(parsed))].filter((w) => CRYPTO_WORDS.has(w));
+    const platform = freeHost(parsed);
+    if (bait) {
       out.push(
         finding(
           "url.bait_words",
           "caution",
           "The address uses airdrop or claim bait words",
-          `Words like "${hit}" in a domain name are a common drainer pattern. Real projects announce claims on their main site.`,
+          `Words like "${bait}" in a domain name are a common drainer pattern. Real projects announce claims on their main site.`,
+        ),
+      );
+    } else if (lures.length >= 2) {
+      out.push(
+        finding(
+          "url.lure_words",
+          "caution",
+          "The address is built from crypto buzzwords",
+          `It combines "${lures[0]}" and "${lures[1]}". Throwaway drainer sites are often named this way, so make sure you know who runs it.`,
+        ),
+      );
+    }
+    if (platform) {
+      const risky = bait || lures.length || !PUBLISHING_HOSTS.has(platform);
+      out.push(
+        finding(
+          "url.free_host",
+          risky ? "caution" : "info",
+          `This page is on free hosting (${platform})`,
+          "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it.",
         ),
       );
     }
@@ -246,7 +316,9 @@ export function offlineFindings(parsed) {
   return out;
 }
 
-export function blacklistFinding(parsed, blacklist) {
+export function blacklistFinding(parsed, blacklist, name = "ScamSniffer") {
+  // Lists sometimes hold a whole shortener because of one bad link.
+  if (officialBrand(parsed.host) || SHORTENERS.has(parsed.registrable)) return null;
   const labels = parsed.host.split(".");
   const candidates = new Set([parsed.asciiHost]);
   for (let i = 0; i < labels.length - 1; i++) candidates.add(labels.slice(i).join("."));
@@ -256,12 +328,37 @@ export function blacklistFinding(parsed, blacklist) {
         "url.blacklisted",
         "danger",
         "This domain is on a known-scam list",
-        "ScamSniffer's public phishing database lists this domain as a wallet drainer.",
-        "ScamSniffer blacklist",
+        `${name}'s public phishing list includes this domain. People have already reported it.`,
+        `${name} blacklist`,
       );
     }
   }
   return null;
+}
+
+// Whether a registration date would say anything about this site's owner.
+export function hasOwnRegistration(parsed) {
+  return !(
+    officialBrand(parsed.host) ||
+    freeHost(parsed) ||
+    SHORTENERS.has(parsed.registrable) ||
+    !parsed.registrable.includes(".") ||
+    parsed.host.includes(":") ||
+    /^[\d.]+$/.test(parsed.host)
+  );
+}
+
+export function ageFinding(registered, now) {
+  const days = Math.max(0, Math.floor((now - registered) / 86400000));
+  if (days >= RULES.NEW_DOMAIN_DAYS) return null;
+  const when = days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+  return finding(
+    "url.new_domain",
+    "caution",
+    `This domain was registered ${when}`,
+    "Most scam sites are only days or weeks old, and scam lists take time to catch up. If this claims to be an established project, it isn't.",
+    "Domain registry (RDAP)",
+  );
 }
 
 const RANK = { danger: 3, caution: 2, info: 1 };
@@ -269,13 +366,15 @@ const LEAD = {
   danger: "Kestrel found strong signs of a scam.",
   caution: "Kestrel found things worth reading before you sign.",
   safe: "None of the checks raised a flag.",
-  unknown: "None of the checks could run, so treat this as unverified.",
+  unknown: "The databases couldn't be reached, so treat this as unverified.",
 };
 
 export function verdict(report) {
   if (report.findings.some((f) => f.severity === "danger")) return "danger";
   if (report.findings.some((f) => f.severity === "caution")) return "caution";
-  if (!report.checks.some((c) => c.ran)) return "unknown";
+  // Most scam addresses look ordinary, so the local rules alone can't clear a link.
+  const ran = report.checks.filter((c) => c.ran);
+  if (!ran.length || (report.kind === "url" && ran.every((c) => c.local))) return "unknown";
   return "safe";
 }
 
@@ -293,31 +392,56 @@ export function summarise(report) {
     }
     return LEAD[v];
   }
+  const more = findings.length - 1;
+  if (report.kind === "request") {
+    return `${findings[0].title}.` + (more ? ` Kestrel found ${more} more point${more !== 1 ? "s" : ""}, listed below.` : "");
+  }
+  if (v === "unknown") return LEAD[v];
   let top = findings[0].title.replace(/\.$/, "");
   top = top.charAt(0).toLowerCase() + top.slice(1);
-  const more = findings.length - 1;
   const tail = more ? `, plus ${more} more point${more !== 1 ? "s" : ""}` : "";
   return `${LEAD[v]} Main issue: ${top}${tail}.`;
 }
 
-// The list is a few MB, so it's downloaded once per page visit (per fetch function).
-const blacklists = new WeakMap();
+// Each list is a few MB, so it's downloaded once per page visit (per fetch function).
+const lists = new WeakMap();
 
-function scamSnifferDomains(fetchImpl) {
-  if (!blacklists.has(fetchImpl)) {
-    const p = fetchImpl(SCAMSNIFFER_URL)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
+function scamList(fetchImpl, url, read) {
+  if (!lists.has(fetchImpl)) lists.set(fetchImpl, new Map());
+  const mine = lists.get(fetchImpl);
+  if (!mine.has(url)) {
+    const p = getJson(fetchImpl, url)
+      .then((body) => {
+        const rows = read(body);
+        if (!Array.isArray(rows) || !rows.length) throw new Error("empty list");
+        return new Set(rows.map((d) => String(d).toLowerCase()));
       })
-      .then((list) => new Set(list.map((d) => String(d).toLowerCase())))
       .catch((err) => {
-        blacklists.delete(fetchImpl);
+        mine.delete(url);
         throw err;
       });
-    blacklists.set(fetchImpl, p);
+    mine.set(url, p);
   }
-  return blacklists.get(fetchImpl);
+  return mine.get(url);
+}
+
+async function getJson(fetchImpl, url) {
+  const r = await fetchImpl(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function goplus(fetchImpl, path) {
+  const body = await getJson(fetchImpl, `${GOPLUS_URL}/${path}`);
+  if (body?.code !== 1) throw new Error(`answered code ${body?.code}`);
+  return body.result ?? {};
+}
+
+async function registeredOn(fetchImpl, parsed) {
+  const record = await getJson(fetchImpl, `${RDAP_URL}/${registrableDomain(parsed.asciiHost)}`);
+  const when = Date.parse(record.events?.find((e) => e.eventAction === "registration")?.eventDate);
+  if (Number.isNaN(when)) throw new Error("no registration date");
+  return when;
 }
 
 const defaultFetch = (...args) => globalThis.fetch(...args);
@@ -334,15 +458,38 @@ async function withTimeout(promise, ms) {
   }
 }
 
-// Runs every check that can run from a browser. The link goes to ScamSniffer's list
-// (downloaded whole, so the link itself never leaves the page) and to GoPlus.
-export async function checkLink(raw, { fetchImpl = defaultFetch, timeoutMs = 15000 } = {}) {
+function reporter(target, kind) {
+  const report = { target, kind, findings: [], checks: [], facts: {} };
+  return {
+    report,
+    add(f) {
+      if (f && !report.findings.some((x) => x.code === f.code)) report.findings.push(f);
+    },
+    // Records a look-up that settled: a result to read, or why it didn't run.
+    settle(name, outcome, read, local = false) {
+      if (outcome.status === "fulfilled") {
+        report.checks.push({ name, ran: true, note: read(outcome.value) ?? "", local });
+      } else {
+        report.checks.push({ name, ran: false, note: `Unreachable: ${outcome.reason.message}`, local });
+      }
+    },
+    finish() {
+      report.verdict = verdict(report);
+      report.summary = summarise(report);
+      report.findings = sortedFindings(report);
+      return report;
+    },
+  };
+}
+
+const listNote = (list) => `${list.size.toLocaleString("en-AU")} known scam domains`;
+
+// Runs every check that can run from a browser. The scam lists are downloaded whole, so
+// the link isn't sent to them. The link does go to GoPlus, and its domain to its registry.
+export async function checkLink(raw, { fetchImpl = defaultFetch, timeoutMs = 15000, now = Date.now() } = {}) {
   const parsed = parse(raw);
   if (!parsed) throw new Error("That doesn't look like a link.");
-  const report = { target: parsed.raw, findings: [], checks: [], facts: {} };
-  const add = (f) => {
-    if (f && !report.findings.some((x) => x.code === f.code)) report.findings.push(f);
-  };
+  const { report, add, settle, finish } = reporter(parsed.raw, "url");
   const stripped = parsed.raw.toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
   if (stripped !== parsed.host) report.facts["Domain"] = parsed.host;
   if (parsed.host !== parsed.asciiHost) report.facts["Real address"] = parsed.asciiHost;
@@ -350,38 +497,98 @@ export async function checkLink(raw, { fetchImpl = defaultFetch, timeoutMs = 150
   if (brand) report.facts["Official site of"] = displayName(brand);
 
   offlineFindings(parsed).forEach(add);
-  report.checks.push({ name: "Lookalike and bait-word rules", ran: true, note: "" });
+  report.checks.push({ name: "Lookalike and bait-word rules", ran: true, note: "", local: true });
 
-  const [list, goplus] = await Promise.allSettled([
-    withTimeout(scamSnifferDomains(fetchImpl), timeoutMs),
-    withTimeout(
-      fetchImpl(`${GOPLUS_URL}?url=${encodeURIComponent(parsed.raw)}`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      }),
-      timeoutMs,
-    ),
+  const limit = (p) => withTimeout(p, timeoutMs);
+  const [sniffer, metamask, site, age] = await Promise.allSettled([
+    limit(scamList(fetchImpl, SCAMSNIFFER_URL, (body) => body)),
+    limit(scamList(fetchImpl, METAMASK_URL, (body) => body?.blacklist)),
+    limit(goplus(fetchImpl, `phishing_site?url=${encodeURIComponent(parsed.raw)}`)),
+    hasOwnRegistration(parsed) ? limit(registeredOn(fetchImpl, parsed)) : null,
   ]);
 
-  if (list.status === "fulfilled") {
-    add(blacklistFinding(parsed, list.value));
-    report.checks.push({ name: "ScamSniffer blacklist", ran: true, note: `${list.value.size.toLocaleString("en-AU")} known scam domains` });
-  } else {
-    report.checks.push({ name: "ScamSniffer blacklist", ran: false, note: `Unreachable: ${list.reason.message}` });
-  }
-
-  if (goplus.status === "fulfilled" && goplus.value?.code === 1) {
-    if (String(goplus.value.result?.phishing_site ?? "") === "1") {
+  settle("ScamSniffer blacklist", sniffer, (list) => {
+    add(blacklistFinding(parsed, list));
+    return listNote(list);
+  });
+  settle("MetaMask blacklist", metamask, (list) => {
+    add(blacklistFinding(parsed, list, "MetaMask"));
+    return listNote(list);
+  });
+  settle("GoPlus phishing sites", site, (result) => {
+    if (String(result.phishing_site ?? "") === "1") {
       add(finding("url.goplus_phishing", "danger", "Reported as a phishing site", "GoPlus has this site on its phishing list.", "GoPlus phishing sites"));
     }
-    report.checks.push({ name: "GoPlus phishing sites", ran: true, note: "" });
-  } else {
-    const why = goplus.status === "rejected" ? goplus.reason.message : `answered code ${goplus.value?.code}`;
-    report.checks.push({ name: "GoPlus phishing sites", ran: false, note: `Unreachable: ${why}` });
+  });
+  if (hasOwnRegistration(parsed)) {
+    settle(
+      "Domain age",
+      age,
+      (when) => {
+        report.facts["Registered"] = day(BigInt(Math.floor(when / 1000)));
+        add(ageFinding(when, now));
+      },
+      true,
+    );
   }
+  return finish();
+}
 
-  report.verdict = verdict(report);
-  report.summary = summarise(report);
-  report.findings = sortedFindings(report);
-  return report;
+// Explains a signing request, then asks GoPlus about whoever would gain from it.
+export async function checkRequest(raw, { fetchImpl = defaultFetch, timeoutMs = 15000, now = Date.now() } = {}) {
+  const what = explain(raw, Math.floor(now / 1000));
+  const { report, add, settle, finish } = reporter(what.title, "request");
+  report.facts = what.facts;
+  what.findings.forEach(add);
+  report.checks.push({ name: "Signing request rules", ran: true, note: "", local: true });
+  if (what.signInDomain) {
+    const site = await checkLink(what.signInDomain, { fetchImpl, timeoutMs, now });
+    site.findings.forEach(add);
+    report.checks.push(...site.checks);
+  }
+  if (what.counterparties.length) {
+    const chain = encodeURIComponent(what.chainId ?? "1");
+    const look = (a) => goplus(fetchImpl, `address_security/${a}?chain_id=${chain}`);
+    const [reputation] = await Promise.allSettled([withTimeout(Promise.all(what.counterparties.slice(0, 5).map(look)), timeoutMs)]);
+    settle("GoPlus address security", reputation, (answers) => {
+      answers.forEach((info, i) => {
+        const bad = RULES.SIGNING.ADDRESS_DANGER.filter(([key]) => String(info[key] ?? "").trim() === "1");
+        for (const [key, title] of bad) {
+          add(finding(`address.${key}`, "danger", title, "Security databases tie this address to theft or crime. Don't send to it or approve it.", "GoPlus address security"));
+        }
+        if (what.grantsAccess && String(info.contract_address) === "0") {
+          add(
+            finding(
+              "sign.to_personal_wallet",
+              "danger",
+              "Access would go to a personal wallet, not an app",
+              `${short(what.counterparties[i])} has no contract code. Real apps ask for access for a contract, never for someone's own wallet.`,
+              "GoPlus address security",
+            ),
+          );
+        }
+      });
+    });
+  }
+  return finish();
+}
+
+const WORDS = /^[a-z]{3,8}$/;
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
+
+// Why this text must not be checked: it could be a recovery phrase or a private key.
+export function secretWarning(text) {
+  const t = text.trim();
+  const words = t.split(/\s+/);
+  if ([12, 15, 18, 21, 24].includes(words.length) && words.every((w) => WORDS.test(w))) {
+    return "That looks like a recovery phrase. Kestrel hasn't saved or sent it. Never paste it anywhere, and if a website asked you for it, move your funds to a new wallet now.";
+  }
+  if (/^(0x)?[0-9a-fA-F]{64}$/.test(t) || (t.length >= 86 && t.length <= 90 && BASE58.test(t))) {
+    return "That's either a transaction or a private key, and Kestrel can't tell which. It hasn't been saved or sent. Never paste a private key anywhere.";
+  }
+  return null;
+}
+
+export function check(text, options) {
+  return looksLikeRequest(text) ? checkRequest(text, options) : checkLink(text, options);
 }

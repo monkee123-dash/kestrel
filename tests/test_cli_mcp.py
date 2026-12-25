@@ -67,4 +67,4 @@ def test_doctor_lists_every_live_source() -> None:
     from kestrel.doctor import default_checks
 
     names = [n for n, _ in default_checks()]
-    assert "BTC Markets (paper trading)" in names and "GoPlus token checks" in names and len(names) == 12
+    assert "BTC Markets (paper trading)" in names and "GoPlus token checks" in names and len(names) == 15

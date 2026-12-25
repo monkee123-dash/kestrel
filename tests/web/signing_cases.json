@@ -1,0 +1,734 @@
+{
+ "now": 1798000000,
+ "cases": [
+  {
+   "name": "unlimited USDC permit that never ends",
+   "request": "{\"types\": {}, \"primaryType\": \"Permit\", \"domain\": {\"name\": \"USD Coin\", \"chainId\": 1, \"verifyingContract\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"message\": {\"owner\": \"0x1111111111111111111111111111111111111111\", \"spender\": \"0x9999999999999999999999999999999999999999\", \"value\": \"115792089237316195423570985008687907853269984665640564039457584007913129639935\", \"nonce\": 0, \"deadline\": \"115792089237316195423570985008687907853269984665640564039457584007913129639935\"}}",
+   "verdict": "danger",
+   "title": "Permit signature",
+   "facts": {
+    "Request names itself": "USD Coin",
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "Unlimited",
+    "Access ends": "never"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.permit_drain",
+     "danger",
+     "Signs away all your USDC, with no real end date",
+     "0x9999…9999 could take all the USDC you have now or later. Honest apps ask for access that ends within days. This is the pattern wallet drainers use. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "limited USDC permit for a known router",
+   "request": "{\"types\": {}, \"primaryType\": \"Permit\", \"domain\": {\"name\": \"USD Coin\", \"chainId\": 1, \"verifyingContract\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"message\": {\"owner\": \"0x1111111111111111111111111111111111111111\", \"spender\": \"0x66a9893cc07d91d95644aedd05d03f95e1dba8af\", \"value\": \"25000000\", \"deadline\": 1798001800}}",
+   "verdict": "safe",
+   "title": "Permit signature",
+   "facts": {
+    "Request names itself": "USD Coin",
+    "Token": "USDC",
+    "Who gets access": "Uniswap Universal Router (0x66a9893cc07d91d95644aedd05d03f95e1dba8af)",
+    "Amount": "25 USDC",
+    "Access ends": "23 Dec 2026"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval_known",
+     "info",
+     "Lets Uniswap Universal Router use 25 USDC",
+     "Uniswap Universal Router is a contract Kestrel recognises, and the amount is limited. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "old DAI permit with no expiry",
+   "request": "{\"types\": {}, \"primaryType\": \"Permit\", \"domain\": {\"name\": \"Dai Stablecoin\", \"chainId\": 1, \"verifyingContract\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\"}, \"message\": {\"holder\": \"0x1111111111111111111111111111111111111111\", \"spender\": \"0x9999999999999999999999999999999999999999\", \"nonce\": 0, \"expiry\": 0, \"allowed\": true}}",
+   "verdict": "danger",
+   "title": "Permit signature",
+   "facts": {
+    "Request names itself": "Dai Stablecoin",
+    "Token": "DAI",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "Unlimited",
+    "Access ends": "never"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.permit_drain",
+     "danger",
+     "Signs away all your DAI, with no real end date",
+     "0x9999…9999 could take all the DAI you have now or later. Honest apps ask for access that ends within days. This is the pattern wallet drainers use. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "Permit2 for a normal Uniswap swap",
+   "request": "{\"types\": {}, \"primaryType\": \"PermitSingle\", \"domain\": {\"name\": \"Permit2\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"details\": {\"token\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"amount\": \"1461501637330902918203684832716283019655932542975\", \"expiration\": \"1800592000\", \"nonce\": \"0\"}, \"spender\": \"0x66a9893cc07d91d95644aedd05d03f95e1dba8af\", \"sigDeadline\": \"1798001800\"}}",
+   "verdict": "caution",
+   "title": "PermitSingle signature",
+   "facts": {
+    "Request names itself": "Permit2",
+    "Token": "USDC",
+    "Who gets access": "Uniswap Universal Router (0x66a9893cc07d91d95644aedd05d03f95e1dba8af)",
+    "Amount": "Unlimited",
+    "Access ends": "22 Jan 2027"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval_known_unlimited",
+     "caution",
+     "Gives Uniswap Universal Router unlimited access to your USDC",
+     "Uniswap Universal Router is a contract Kestrel recognises and apps often ask for this, but a set amount is safer. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "Permit2 batch to a stranger",
+   "request": "{\"types\": {}, \"primaryType\": \"PermitBatch\", \"domain\": {\"name\": \"Permit2\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"details\": [{\"token\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"amount\": \"1461501637330902918203684832716283019655932542975\", \"expiration\": \"281474976710655\"}, {\"token\": \"0x6B175474E89094C44Da98b954EedeAC495271d0F\", \"amount\": \"1461501637330902918203684832716283019655932542975\", \"expiration\": \"281474976710655\"}], \"spender\": \"0x9999999999999999999999999999999999999999\"}}",
+   "verdict": "danger",
+   "title": "PermitBatch signature",
+   "facts": {
+    "Request names itself": "Permit2",
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "Unlimited",
+    "Access ends": "never"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.permit_drain",
+     "danger",
+     "Signs away all your USDC, with no real end date",
+     "0x9999…9999 could take all the USDC you have now or later. Honest apps ask for access that ends within days. This is the pattern wallet drainers use. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ],
+    [
+     "sign.permit_drain.2",
+     "danger",
+     "Signs away all your DAI, with no real end date",
+     "0x9999…9999 could take all the DAI you have now or later. Honest apps ask for access that ends within days. This is the pattern wallet drainers use. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "one-time Permit2 transfer",
+   "request": "{\"types\": {}, \"primaryType\": \"PermitTransferFrom\", \"domain\": {\"name\": \"\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"permitted\": {\"token\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"amount\": \"5000000\"}, \"spender\": \"0x9999999999999999999999999999999999999999\", \"deadline\": 1798000600}}",
+   "verdict": "caution",
+   "title": "PermitTransferFrom signature",
+   "facts": {
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "5 USDC",
+    "Access ends": "23 Dec 2026"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval",
+     "caution",
+     "Lets 0x9999…9999 take 5 USDC",
+     "Kestrel doesn't recognise this address. Check the app and the amount match what you meant to do. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "NFT listed for nothing",
+   "request": "{\"types\": {}, \"primaryType\": \"OrderComponents\", \"domain\": {\"name\": \"Seaport\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"offerer\": \"0x1111111111111111111111111111111111111111\", \"offer\": [{\"itemType\": 2, \"token\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"startAmount\": \"1\", \"endAmount\": \"1\"}], \"consideration\": [{\"itemType\": 0, \"token\": \"0x0000000000000000000000000000000000000000\", \"startAmount\": \"1000000000000000000\", \"endAmount\": \"1000000000000000000\", \"recipient\": \"0x9999999999999999999999999999999999999999\"}]}}",
+   "verdict": "danger",
+   "title": "OrderComponents signature",
+   "facts": {
+    "Request names itself": "Seaport",
+    "You give": "1 NFT",
+    "You get": "Nothing"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.order_free",
+     "danger",
+     "Gives away 1 NFT for nothing",
+     "This marketplace order pays you nothing back. Whoever holds your signature can take the items at once. It's a common way NFTs are stolen."
+    ]
+   ]
+  },
+  {
+   "name": "NFT listed for one wei",
+   "request": "{\"types\": {}, \"primaryType\": \"OrderComponents\", \"domain\": {\"name\": \"Seaport\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"offerer\": \"0x1111111111111111111111111111111111111111\", \"offer\": [{\"itemType\": 2, \"token\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"startAmount\": \"1\", \"endAmount\": \"1\"}], \"consideration\": [{\"itemType\": 0, \"token\": \"0x0000000000000000000000000000000000000000\", \"startAmount\": \"1\", \"endAmount\": \"1\", \"recipient\": \"0x1111111111111111111111111111111111111111\"}]}}",
+   "verdict": "danger",
+   "title": "OrderComponents signature",
+   "facts": {
+    "Request names itself": "Seaport",
+    "You give": "1 NFT",
+    "You get": "0 ETH"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.order_cheap",
+     "danger",
+     "Sells 1 NFT for almost nothing",
+     "You'd receive 0 ETH. Whoever holds your signature can complete the sale at once."
+    ]
+   ]
+  },
+  {
+   "name": "NFT listed for a real price",
+   "request": "{\"types\": {}, \"primaryType\": \"OrderComponents\", \"domain\": {\"name\": \"Seaport\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"offerer\": \"0x1111111111111111111111111111111111111111\", \"offer\": [{\"itemType\": 2, \"token\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"startAmount\": \"1\", \"endAmount\": \"1\"}], \"consideration\": [{\"itemType\": 0, \"token\": \"0x0000000000000000000000000000000000000000\", \"startAmount\": \"1200000000000000000\", \"endAmount\": \"1200000000000000000\", \"recipient\": \"0x1111111111111111111111111111111111111111\"}, {\"itemType\": 0, \"token\": \"0x0000000000000000000000000000000000000000\", \"startAmount\": \"20000000000000000\", \"endAmount\": \"20000000000000000\", \"recipient\": \"0x9999999999999999999999999999999999999999\"}]}}",
+   "verdict": "caution",
+   "title": "OrderComponents signature",
+   "facts": {
+    "Request names itself": "Seaport",
+    "You give": "1 NFT",
+    "You get": "1.2 ETH"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.order",
+     "caution",
+     "Offers 1 NFT for 1.2 ETH",
+     "Anyone can complete this order while it's open. Check the price is what you meant."
+    ]
+   ]
+  },
+  {
+   "name": "bulk order hiding a free listing",
+   "request": "{\"types\": {}, \"primaryType\": \"BulkOrder\", \"domain\": {\"name\": \"Seaport\", \"chainId\": 1, \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"tree\": [[{\"offerer\": \"0x1111111111111111111111111111111111111111\", \"offer\": [{\"itemType\": 2, \"token\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"startAmount\": \"1\", \"endAmount\": \"1\"}], \"consideration\": [{\"itemType\": 0, \"token\": \"0x0000000000000000000000000000000000000000\", \"startAmount\": \"1000000000000000000\", \"endAmount\": \"1000000000000000000\", \"recipient\": \"0x1111111111111111111111111111111111111111\"}]}, {\"offerer\": \"0x1111111111111111111111111111111111111111\", \"offer\": [{\"itemType\": 2, \"token\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"startAmount\": \"1\", \"endAmount\": \"1\"}], \"consideration\": []}], [{\"offerer\": \"0x0000000000000000000000000000000000000000\", \"offer\": []}]]}}",
+   "verdict": "danger",
+   "title": "BulkOrder signature",
+   "facts": {
+    "Request names itself": "Seaport",
+    "You give": "1 NFT",
+    "You get": "1 ETH"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.order",
+     "caution",
+     "Offers 1 NFT for 1 ETH",
+     "Anyone can complete this order while it's open. Check the price is what you meant."
+    ],
+    [
+     "sign.order_free",
+     "danger",
+     "Gives away 1 NFT for nothing",
+     "This marketplace order pays you nothing back. Whoever holds your signature can take the items at once. It's a common way NFTs are stolen."
+    ]
+   ]
+  },
+  {
+   "name": "Safe delegatecall to an unknown contract",
+   "request": "{\"types\": {}, \"primaryType\": \"SafeTx\", \"domain\": {\"name\": \"\", \"chainId\": 1, \"verifyingContract\": \"0x1111111111111111111111111111111111111111\"}, \"message\": {\"to\": \"0x9999999999999999999999999999999999999999\", \"value\": \"0\", \"data\": \"0xa9059cbb00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000\", \"operation\": 1}}",
+   "verdict": "danger",
+   "title": "SafeTx signature",
+   "facts": {
+    "Safe calls": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.safe_delegatecall",
+     "danger",
+     "Lets another contract take over your Safe",
+     "This runs 0x9999…9999's code as if it were your Safe (a delegatecall), so it can change the owners or empty it. The 2025 Bybit theft used this."
+    ]
+   ]
+  },
+  {
+   "name": "Safe sending USDC",
+   "request": "{\"types\": {}, \"primaryType\": \"SafeTx\", \"domain\": {\"name\": \"\", \"chainId\": 1, \"verifyingContract\": \"0x1111111111111111111111111111111111111111\"}, \"message\": {\"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"value\": \"0\", \"data\": \"0xa9059cbb0000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000016e360\", \"operation\": 0}}",
+   "verdict": "caution",
+   "title": "SafeTx signature",
+   "facts": {
+    "Safe calls": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "Goes to": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.transfer",
+     "caution",
+     "Sends 1.5 USDC to 0x9999…9999",
+     "This takes assets out of your wallet and can't be undone. If you expected to receive something, it's a scam."
+    ]
+   ]
+  },
+  {
+   "name": "Hyperliquid agent",
+   "request": "{\"types\": {}, \"primaryType\": \"HyperliquidTransaction:ApproveAgent\", \"domain\": {\"name\": \"\", \"chainId\": \"0xa4b1\", \"verifyingContract\": \"0x000000000022D473030F116dDEE9F6B43aC78BA3\"}, \"message\": {\"agentAddress\": \"0x9999999999999999999999999999999999999999\", \"agentName\": \"app\"}}",
+   "verdict": "caution",
+   "title": "HyperliquidTransaction:ApproveAgent signature",
+   "facts": {},
+   "chain_id": "42161",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.hl_agent",
+     "caution",
+     "Lets 0x9999…9999 trade on your Hyperliquid account",
+     "The Hyperliquid app asks for this when you turn on trading. Anywhere else, it hands your positions to a stranger."
+    ]
+   ]
+  },
+  {
+   "name": "unknown typed data",
+   "request": "{\"types\": {}, \"primaryType\": \"Vote\", \"domain\": {\"name\": \"Some DAO\", \"chainId\": 1, \"verifyingContract\": \"0x1111111111111111111111111111111111111111\"}, \"message\": {\"proposal\": 3}}",
+   "verdict": "caution",
+   "title": "Vote signature",
+   "facts": {
+    "Request names itself": "Some DAO"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x1111111111111111111111111111111111111111"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.unknown_typed",
+     "caution",
+     "Kestrel doesn't know the request type “Vote”",
+     "It may be harmless, but signatures can move assets. Read every field, and only sign on a site you trust."
+    ]
+   ]
+  },
+  {
+   "name": "wallet delegation",
+   "request": "{\"types\": {}, \"primaryType\": \"Delegation\", \"domain\": {\"name\": \"DelegationManager\", \"chainId\": 1, \"verifyingContract\": \"0x1111111111111111111111111111111111111111\"}, \"message\": {\"delegate\": \"0x9999999999999999999999999999999999999999\"}}",
+   "verdict": "danger",
+   "title": "Delegation signature",
+   "facts": {
+    "Request names itself": "DelegationManager"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.delegation",
+     "danger",
+     "Lets 0x9999…9999 act as your wallet",
+     "A delegation can allow spending without asking you again. Only sign it if you set up this permission yourself."
+    ]
+   ]
+  },
+  {
+   "name": "bare approve call data",
+   "request": "0x095ea7b30000000000000000000000009999999999999999999999999999999999999999ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "verdict": "caution",
+   "title": "Call data",
+   "facts": {
+    "Token": "tokens",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "Unlimited"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval_unlimited",
+     "caution",
+     "Lets 0x9999…9999 take all your tokens",
+     "Kestrel doesn't recognise this address, and the amount is unlimited. Only go on if you know which app it belongs to. It stays in place until you revoke it."
+    ]
+   ]
+  },
+  {
+   "name": "approve Permit2 in a transaction",
+   "request": "{\"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"data\": \"0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\", \"chainId\": \"0x1\"}",
+   "verdict": "caution",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "Token": "USDC",
+    "Who gets access": "Permit2 (Uniswap) (0x000000000022d473030f116ddee9f6b43ac78ba3)",
+    "Amount": "Unlimited"
+   },
+   "chain_id": "1",
+   "counterparties": [],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval_known_unlimited",
+     "caution",
+     "Gives Permit2 (Uniswap) unlimited access to your USDC",
+     "Permit2 (Uniswap) is a contract Kestrel recognises and apps often ask for this, but a set amount is safer. It stays in place until you revoke it."
+    ]
+   ]
+  },
+  {
+   "name": "revoke",
+   "request": "{\"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"data\": \"0x095ea7b300000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000000\"}",
+   "verdict": "safe",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": null,
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.revoke",
+     "info",
+     "Removes 0x9999…9999's access to your USDC",
+     "This sets the permission to zero."
+    ]
+   ]
+  },
+  {
+   "name": "cut-short approve isn't read as a revoke",
+   "request": "{\"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"data\": \"0x095ea7b30000000000000000000000009999999999999999999999999999999999999999\"}",
+   "verdict": "caution",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.unknown_call",
+     "caution",
+     "Runs a function Kestrel can't read (0x095ea7b3)",
+     "It could do anything the contract allows. Check your wallet's preview shows only the changes you expect."
+    ]
+   ]
+  },
+  {
+   "name": "collection approval to a stranger",
+   "request": "{\"to\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"data\": \"0xa22cb46500000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000001\"}",
+   "verdict": "danger",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d",
+    "Collection": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d",
+    "Who gets access": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.nft_all",
+     "danger",
+     "Hands over every NFT you own in this collection",
+     "0x9999…9999 could move all of them, now or later. Kestrel doesn't recognise it as a marketplace. Minting or claiming never needs this."
+    ]
+   ]
+  },
+  {
+   "name": "collection approval to OpenSea",
+   "request": "{\"to\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"data\": \"0xa22cb4650000000000000000000000001e0049783f008a0085193e00003d00cd54003c710000000000000000000000000000000000000000000000000000000000000001\"}",
+   "verdict": "caution",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d",
+    "Collection": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d",
+    "Who gets access": "OpenSea (0x1e0049783f008a0085193e00003d00cd54003c71)"
+   },
+   "chain_id": null,
+   "counterparties": [],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.nft_all_known",
+     "caution",
+     "Lets OpenSea move every NFT you own in this collection",
+     "Marketplaces need this to sell for you. It covers the whole collection, including NFTs you add later, until you revoke it."
+    ]
+   ]
+  },
+  {
+   "name": "paid fake claim",
+   "request": "{\"to\": \"0x9999999999999999999999999999999999999999\", \"data\": \"0x3158952e\", \"value\": \"0x1bc16d674ec80000\"}",
+   "verdict": "danger",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0x9999999999999999999999999999999999999999",
+    "Sends": "2 of the network's coin"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.fake_claim",
+     "danger",
+     "Pays 2 of the network's coin to a “Claim()” function",
+     "It's named like a claim or a security step, but what it does is take your money. A real claim sends to you."
+    ]
+   ]
+  },
+  {
+   "name": "free claim",
+   "request": "{\"to\": \"0x9999999999999999999999999999999999999999\", \"data\": \"0x4e71d92d\"}",
+   "verdict": "caution",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.unknown_call",
+     "caution",
+     "Runs a function Kestrel can't read (claim())",
+     "It could do anything the contract allows. Check your wallet's preview shows only the changes you expect."
+    ]
+   ]
+  },
+  {
+   "name": "plain payment",
+   "request": "{\"to\": \"0x9999999999999999999999999999999999999999\", \"value\": \"1500000000000000000\"}",
+   "verdict": "caution",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0x9999999999999999999999999999999999999999",
+    "Sends": "1.5 of the network's coin",
+    "Goes to": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.transfer",
+     "caution",
+     "Sends 1.5 of the network's coin to 0x9999…9999",
+     "This takes assets out of your wallet and can't be undone. If you expected to receive something, it's a scam."
+    ]
+   ]
+  },
+  {
+   "name": "multicall hiding an approval",
+   "request": "{\"to\": \"0x9999999999999999999999999999999999999999\", \"data\": \"0xac9650d800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044a22cb4650000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000\"}",
+   "verdict": "danger",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0x9999999999999999999999999999999999999999",
+    "Steps": "2",
+    "Goes to": "0x9999999999999999999999999999999999999999",
+    "Collection": "0x9999999999999999999999999999999999999999",
+    "Who gets access": "0x9999999999999999999999999999999999999999"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.transfer",
+     "caution",
+     "Sends 5 base units of token 0x9999…9999 to 0x9999…9999",
+     "This takes assets out of your wallet and can't be undone. If you expected to receive something, it's a scam."
+    ],
+    [
+     "sign.nft_all",
+     "danger",
+     "Hands over every NFT you own in this collection",
+     "0x9999…9999 could move all of them, now or later. Kestrel doesn't recognise it as a marketplace. Minting or claiming never needs this."
+    ]
+   ]
+  },
+  {
+   "name": "account handed to a contract",
+   "request": "{\"to\": \"0x1111111111111111111111111111111111111111\", \"type\": \"0x4\", \"authorizationList\": [{\"address\": \"0x9999999999999999999999999999999999999999\", \"chainId\": 1, \"nonce\": 0}]}",
+   "verdict": "danger",
+   "title": "Transaction",
+   "facts": {
+    "Calls": "0x1111111111111111111111111111111111111111"
+   },
+   "chain_id": null,
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.delegate_wallet",
+     "danger",
+     "Hands control of your whole wallet to a contract",
+     "It makes your wallet run 0x9999…9999's code (EIP-7702), which can move everything you own. Only your wallet's own settings should ever ask for this, never a website."
+    ],
+    [
+     "sign.empty",
+     "info",
+     "Sends nothing",
+     "An empty transaction. It only costs gas."
+    ]
+   ]
+  },
+  {
+   "name": "blind eth_sign",
+   "request": "{\"method\": \"eth_sign\", \"params\": [\"0x1111111111111111111111111111111111111111\", \"0xabababababababababababababababababababababababababababababababab\"]}",
+   "verdict": "danger",
+   "title": "Signing request",
+   "facts": {},
+   "chain_id": null,
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.blind",
+     "danger",
+     "Asks you to sign something you can't read",
+     "This is a bare hash, which could be a payment or an approval in disguise. Honest apps show what you're signing."
+    ]
+   ]
+  },
+  {
+   "name": "personal_sign sign-in",
+   "request": "{\"method\": \"personal_sign\", \"params\": [\"app.uniswap.org wants you to sign in with your Ethereum account:\\n0x1111111111111111111111111111111111111111\", \"0x1111111111111111111111111111111111111111\"]}",
+   "verdict": "safe",
+   "title": "Message signature",
+   "facts": {
+    "Signs in to": "app.uniswap.org"
+   },
+   "chain_id": null,
+   "counterparties": [],
+   "grants_access": false,
+   "findings": [
+    [
+     "sign.login",
+     "info",
+     "Signs you in to app.uniswap.org",
+     "A sign-in message proves the wallet is yours. It can't move assets. Make sure that's the site you're on."
+    ]
+   ]
+  },
+  {
+   "name": "typed data as a wallet request",
+   "request": "{\"method\": \"eth_signTypedData_v4\", \"params\": [\"0x1111111111111111111111111111111111111111\", \"{\\\"types\\\": {}, \\\"primaryType\\\": \\\"Permit\\\", \\\"domain\\\": {\\\"name\\\": \\\"USD Coin\\\", \\\"chainId\\\": 1, \\\"verifyingContract\\\": \\\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\\\"}, \\\"message\\\": {\\\"spender\\\": \\\"0x9999999999999999999999999999999999999999\\\", \\\"value\\\": \\\"115792089237316195423570985008687907853269984665640564039457584007913129639935\\\", \\\"deadline\\\": \\\"115792089237316195423570985008687907853269984665640564039457584007913129639935\\\"}}\"]}",
+   "verdict": "danger",
+   "title": "Permit signature",
+   "facts": {
+    "Request names itself": "USD Coin",
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "Unlimited",
+    "Access ends": "never"
+   },
+   "chain_id": "1",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.permit_drain",
+     "danger",
+     "Signs away all your USDC, with no real end date",
+     "0x9999…9999 could take all the USDC you have now or later. Honest apps ask for access that ends within days. This is the pattern wallet drainers use. This is a signature, not a transaction, so it costs no gas and won't show in your wallet's history, but it's just as binding."
+    ]
+   ]
+  },
+  {
+   "name": "batch of calls",
+   "request": "{\"method\": \"wallet_sendCalls\", \"params\": [{\"chainId\": \"0x2105\", \"calls\": [{\"to\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\", \"data\": \"0x095ea7b300000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000007\"}, {\"to\": \"0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d\", \"data\": \"0xa22cb46500000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000001\"}]}]}",
+   "verdict": "danger",
+   "title": "Batch of transactions",
+   "facts": {
+    "Steps": "2",
+    "Token": "USDC",
+    "Who gets access": "0x9999999999999999999999999999999999999999",
+    "Amount": "0.000007 USDC",
+    "Collection": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d"
+   },
+   "chain_id": "8453",
+   "counterparties": [
+    "0x9999999999999999999999999999999999999999"
+   ],
+   "grants_access": true,
+   "findings": [
+    [
+     "sign.approval",
+     "caution",
+     "Lets 0x9999…9999 take 0.000007 USDC",
+     "Kestrel doesn't recognise this address. Check the app and the amount match what you meant to do. It stays in place until you revoke it."
+    ],
+    [
+     "sign.nft_all",
+     "danger",
+     "Hands over every NFT you own in this collection",
+     "0x9999…9999 could move all of them, now or later. Kestrel doesn't recognise it as a marketplace. Minting or claiming never needs this."
+    ]
+   ]
+  }
+ ],
+ "unreadable": [
+  "{\"hello\": \"world\"}",
+  "[1, 2, 3]",
+  "{\"types\": {}, \"primaryType\": \"Permit\", \"domain\": {\"name\": \"USD Coin\", \"chainId\": 1, \"verifyingContract\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"message\": {\"spender\": \"0x9999999999999999999999999999999999999999\", \"value\": \"lots\", \"deadline\": 1}}",
+  "{\"types\": {}, \"primaryType\": \"Permit\", \"domain\": {\"name\": \"USD Coin\", \"chainId\": 1, \"verifyingContract\": \"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"}, \"message\": {\"spender\": \"0x9999999999999999999999999999999999999999\", \"deadline\": 1}}",
+  "{\"to\": \"0x9999999999999999999999999999999999999999\", \"value\": \"-5\"}"
+ ]
+}

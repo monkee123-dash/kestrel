@@ -29,6 +29,10 @@ class BountyRadar:
         self.github = GitHubBounties(client, github_token)
         self._cache: tuple[float, list[Listing], list[CheckStatus]] | None = None
 
+    def use_keys(self, superteam: str | None, github: str | None) -> None:
+        self.superteam.key, self.github.token = superteam, github
+        self._cache = None
+
     async def _fetch(self) -> tuple[list[Listing], list[CheckStatus]]:
         if self._cache and time.time() - self._cache[0] < self.TTL:
             return self._cache[1], self._cache[2]

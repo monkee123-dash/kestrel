@@ -23,7 +23,9 @@ export const RULES = {
       "binance.us"
     ],
     "ledger": [
-      "ledger.com"
+      "ledger.com",
+      "ledger.fr",
+      "ledgerwallet.com"
     ],
     "trezor": [
       "trezor.io"
@@ -39,7 +41,9 @@ export const RULES = {
       "optimism.io"
     ],
     "zksync": [
-      "zksync.io"
+      "zksync.io",
+      "zksync.dev",
+      "zksync.network"
     ],
     "starknet": [
       "starknet.io"
@@ -70,6 +74,7 @@ export const RULES = {
     ],
     "walletconnect": [
       "walletconnect.com",
+      "walletconnect.org",
       "walletconnect.network",
       "reown.com"
     ],
@@ -84,9 +89,146 @@ export const RULES = {
     ],
     "superteam": [
       "superteam.fun"
+    ],
+    "trustwallet": [
+      "trustwallet.com"
+    ],
+    "kraken": [
+      "kraken.com"
+    ],
+    "bybit": [
+      "bybit.com"
+    ],
+    "kucoin": [
+      "kucoin.com"
+    ],
+    "ethena": [
+      "ethena.fi"
+    ],
+    "etherfi": [
+      "ether.fi",
+      "etherfi.app",
+      "etherfi.org"
+    ],
+    "pendle": [
+      "pendle.finance"
+    ],
+    "raydium": [
+      "raydium.io"
+    ],
+    "magiceden": [
+      "magiceden.io",
+      "magiceden.dev",
+      "magiceden.us"
+    ],
+    "pumpfun": [
+      "pump.fun",
+      "pumpfun.com"
+    ],
+    "berachain": [
+      "berachain.com"
+    ],
+    "sushiswap": [
+      "sushi.com",
+      "sushiswap.fi",
+      "sushiswap.org"
+    ],
+    "curvefi": [
+      "curve.fi",
+      "curve.finance"
+    ],
+    "makerdao": [
+      "makerdao.com"
+    ],
+    "1inch": [
+      "1inch.io",
+      "1inch.com",
+      "1inch.network"
+    ],
+    "wormhole": [
+      "wormhole.com",
+      "wormholenetwork.com",
+      "wormholescan.io"
+    ],
+    "celestia": [
+      "celestia.org"
+    ],
+    "polymarket": [
+      "polymarket.com"
+    ],
+    "worldliberty": [
+      "worldlibertyfinancial.com"
+    ],
+    "chainlink": [
+      "chain.link",
+      "chainlinklabs.com",
+      "chainlinkcommunity.com",
+      "chainlinkecosystem.com"
+    ],
+    "galxe": [
+      "galxe.com"
+    ],
+    "zerion": [
+      "zerion.io"
+    ],
+    "dexscreener": [
+      "dexscreener.com"
+    ],
+    "dextools": [
+      "dextools.io"
+    ],
+    "debank": [
+      "debank.com"
+    ],
+    "linea": [
+      "linea.build",
+      "lineascan.build"
+    ],
+    "monad": [
+      "monad.xyz",
+      "monad.foundation"
+    ],
+    "symbiotic": [
+      "symbiotic.fi"
+    ],
+    "solflare": [
+      "solflare.com"
+    ],
+    "aerodrome": [
+      "aerodrome.finance"
+    ],
+    "velodrome": [
+      "velodrome.finance"
+    ],
+    "morpho": [
+      "morpho.org"
+    ],
+    "pudgypenguins": [
+      "pudgypenguins.com"
+    ],
+    "renzo": [
+      "renzoprotocol.com"
+    ],
+    "altlayer": [
+      "altlayer.io"
+    ],
+    "exodus": [
+      "exodus.com",
+      "exodus.io"
+    ],
+    "myetherwallet": [
+      "myetherwallet.com"
+    ],
+    "robinhood": [
+      "robinhood.com"
+    ],
+    "tether": [
+      "tether.to",
+      "tether.io"
     ]
   },
   "DISPLAY_NAMES": {
+    "1inch": "1inch",
     "metamask": "MetaMask",
     "opensea": "OpenSea",
     "layerzero": "LayerZero",
@@ -96,7 +238,22 @@ export const RULES = {
     "eigenlayer": "EigenLayer",
     "coingecko": "CoinGecko",
     "revoke": "Revoke.cash",
-    "starknet": "Starknet"
+    "starknet": "Starknet",
+    "trustwallet": "Trust Wallet",
+    "kucoin": "KuCoin",
+    "etherfi": "ether.fi",
+    "magiceden": "Magic Eden",
+    "pumpfun": "pump.fun",
+    "sushiswap": "SushiSwap",
+    "curvefi": "Curve",
+    "makerdao": "MakerDAO",
+    "worldliberty": "World Liberty Financial",
+    "dexscreener": "DEX Screener",
+    "dextools": "DEXTools",
+    "debank": "DeBank",
+    "pudgypenguins": "Pudgy Penguins",
+    "altlayer": "AltLayer",
+    "myetherwallet": "MyEtherWallet"
   },
   "BAIT_WORDS": [
     "claim",
@@ -109,27 +266,222 @@ export const RULES = {
     "validate",
     "restore",
     "rectify",
-    "migrate",
-    "unlock"
+    "migrat",
+    "unlock",
+    "allocat",
+    "presale",
+    "whitelist",
+    "allowlist",
+    "freemint"
   ],
+  "BAIT_EXCEPTIONS": [
+    "disclaim",
+    "reclaim",
+    "acclaim",
+    "proclaim",
+    "exclaim",
+    "doubleverify",
+    "zkverify",
+    "rewardstyle"
+  ],
+  "CRYPTO_WORDS": [
+    "auth",
+    "bnb",
+    "bridge",
+    "btc",
+    "cash",
+    "chain",
+    "checker",
+    "coin",
+    "connect",
+    "crypto",
+    "dapp",
+    "dapps",
+    "defi",
+    "distribution",
+    "drop",
+    "drops",
+    "earn",
+    "enroll",
+    "eth",
+    "event",
+    "events",
+    "exchange",
+    "extension",
+    "foundation",
+    "governance",
+    "launch",
+    "launchpad",
+    "listing",
+    "login",
+    "mainnet",
+    "mint",
+    "moonshot",
+    "multichain",
+    "nft",
+    "nfts",
+    "node",
+    "official",
+    "points",
+    "portal",
+    "proposal",
+    "proposals",
+    "protocol",
+    "recovery",
+    "refund",
+    "register",
+    "registration",
+    "resolve",
+    "season",
+    "secure",
+    "signup",
+    "snapshot",
+    "sol",
+    "stake",
+    "staking",
+    "support",
+    "swap",
+    "sync",
+    "token",
+    "tokens",
+    "trade",
+    "trading",
+    "treasury",
+    "usdc",
+    "usdt",
+    "vote",
+    "voting",
+    "wallet",
+    "wallets",
+    "web3"
+  ],
+  "FREE_HOSTS": [
+    "blogspot.com",
+    "carrd.co",
+    "firebaseapp.com",
+    "fleek.co",
+    "framer.app",
+    "framer.website",
+    "gitbook.io",
+    "github.io",
+    "gitlab.io",
+    "glitch.me",
+    "godaddysites.com",
+    "herokuapp.com",
+    "lovable.app",
+    "netlify.app",
+    "notion.site",
+    "on-fleek.app",
+    "onrender.com",
+    "pages.dev",
+    "r2.dev",
+    "replit.app",
+    "square.site",
+    "surge.sh",
+    "typedream.app",
+    "vercel.app",
+    "web.app",
+    "webflow.io",
+    "weebly.com",
+    "wixsite.com",
+    "wixstudio.com",
+    "wixstudio.io",
+    "wordpress.com",
+    "workers.dev"
+  ],
+  "PUBLISHING_HOSTS": [
+    "blogspot.com",
+    "carrd.co",
+    "gitbook.io",
+    "github.io",
+    "gitlab.io",
+    "notion.site",
+    "wordpress.com"
+  ],
+  "EXACT_ONLY_BRANDS": [
+    "1inch",
+    "altlayer",
+    "berachain",
+    "chainlink",
+    "etherfi",
+    "linea",
+    "monad",
+    "pumpfun",
+    "renzo",
+    "symbiotic"
+  ],
+  "MULTI_BRAND_SITES": [
+    "blockscout.com",
+    "coinmarketcap.com",
+    "defillama.com",
+    "github.com",
+    "medium.com",
+    "routescan.io",
+    "socialscan.io"
+  ],
+  "NEW_DOMAIN_DAYS": 60,
   "COMMON_WORD_BRANDS": [
+    "aerodrome",
     "blur",
+    "celestia",
+    "exodus",
     "jupiter",
+    "kraken",
     "ledger",
     "lido",
+    "linea",
+    "monad",
+    "morpho",
     "optimism",
+    "pendle",
     "phantom",
-    "revoke"
+    "renzo",
+    "revoke",
+    "robinhood",
+    "symbiotic",
+    "tether",
+    "velodrome",
+    "wormhole"
   ],
   "NEAR_MISS_WORDS": [
+    "altlayers",
+    "athena",
+    "behance",
+    "dextool",
+    "fantom",
+    "fidget",
     "finance",
     "gabby",
+    "galaxy",
+    "genlayer",
+    "gonad",
+    "krakow",
+    "ledge",
+    "lineal",
+    "linear",
+    "liner",
+    "morph",
+    "morphs",
+    "netherfi",
+    "nomad",
+    "openset",
+    "openspa",
+    "optimise",
+    "optimist",
+    "otterscan",
+    "phantoms",
+    "pledger",
     "rabbi",
     "rabbit",
     "starlet",
+    "subscan",
     "tabby",
+    "teether",
+    "tethers",
     "tremor",
-    "trevor"
+    "trevor",
+    "uniscan",
+    "xterscan"
   ],
   "SHORTENERS": [
     "bit.ly",
@@ -138,9 +490,11 @@ export const RULES = {
     "is.gd",
     "rb.gy",
     "shorturl.at",
+    "snip.ly",
     "t.co",
     "tiny.cc",
-    "tinyurl.com"
+    "tinyurl.com",
+    "wp.me"
   ],
   "LOW_REPUTATION_TLDS": [
     "buzz",
@@ -213,5 +567,155 @@ export const RULES = {
       "cl",
       "d"
     ]
-  ]
+  ],
+  "SIGNING": {
+    "KNOWN_CONTRACTS": {
+      "0x000000000022d473030f116ddee9f6b43ac78ba3": "Permit2 (Uniswap)",
+      "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "Uniswap Universal Router",
+      "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad": "Uniswap Universal Router",
+      "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": "Uniswap V2 Router",
+      "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45": "Uniswap Router",
+      "0x0000000000000068f116a894984e2db1123eb395": "Seaport (OpenSea)",
+      "0x00000000000000adc04c56bf30ac9d3c0aaf14dc": "Seaport (OpenSea)",
+      "0x1e0049783f008a0085193e00003d00cd54003c71": "OpenSea",
+      "0x111111125421ca6dc452d289314280a0f8842a65": "1inch Router",
+      "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110": "CoW Swap",
+      "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2": "Aave"
+    },
+    "SAFE_BATCHERS": [
+      "0x38869bf66a61cf6bdb996a6ae40d5853fd43b526",
+      "0x40a2accbd92bca938b02010e17a5b8929b49130d",
+      "0x9641d764fc13c8b624c04430c7356c1c7c8102e2",
+      "0xa238cbeb142c10ef7ad8442c6d1f9e89e07e7761"
+    ],
+    "TOKENS": {
+      "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": [
+        "USDC",
+        6
+      ],
+      "0xdac17f958d2ee523a2206206994597c13d831ec7": [
+        "USDT",
+        6
+      ],
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": [
+        "WETH",
+        18
+      ],
+      "0x6b175474e89094c44da98b954eedeac495271d0f": [
+        "DAI",
+        18
+      ],
+      "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": [
+        "WBTC",
+        8
+      ],
+      "0xae7ab96520de3a18e5e111b5eaab095312d7fe84": [
+        "stETH",
+        18
+      ],
+      "0x514910771af9ca656af840dff83e8264ecf986ca": [
+        "LINK",
+        18
+      ],
+      "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": [
+        "UNI",
+        18
+      ],
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": [
+        "USDC",
+        6
+      ]
+    },
+    "BAIT_FUNCTIONS": {
+      "4e71d92d": "claim()",
+      "3158952e": "Claim()",
+      "b88a802f": "claimReward()",
+      "372500ab": "claimRewards()",
+      "12798972": "ClaimRewards()",
+      "79372f9a": "ClaimReward()",
+      "5fba79f5": "SecurityUpdate()",
+      "af347b61": "securityUpdate()",
+      "a16f15c3": "Connect()",
+      "948cb719": "connect()",
+      "b9d2d32c": "Execute()",
+      "143087ee": "Verify()",
+      "fc735e99": "verify()",
+      "9c9316c5": "NetworkMerge()",
+      "0be041f3": "WalletConnect()",
+      "207aba24": "Migrate()",
+      "9cad7b18": "Multicall()"
+    },
+    "HARMLESS_FUNCTIONS": {
+      "d0e30db0": "deposit()",
+      "2e1a7d4d": "withdraw(uint256)"
+    },
+    "ARGUMENTS": {
+      "095ea7b3": 2,
+      "39509351": 2,
+      "d73dd623": 2,
+      "87517c45": 4,
+      "d505accf": 4,
+      "8fcbaf0c": 5,
+      "a22cb465": 2,
+      "a9059cbb": 2,
+      "23b872dd": 3,
+      "42842e0e": 3,
+      "b88d4fde": 3,
+      "f242432a": 3,
+      "2eb2c2d6": 3,
+      "f2fde38b": 1,
+      "3659cfe6": 1,
+      "4f1ef286": 1
+    },
+    "ADDRESS_DANGER": [
+      [
+        "phishing_activities",
+        "Linked to phishing"
+      ],
+      [
+        "stealing_attack",
+        "Linked to wallet-draining attacks"
+      ],
+      [
+        "cybercrime",
+        "Linked to cybercrime"
+      ],
+      [
+        "money_laundering",
+        "Linked to money laundering"
+      ],
+      [
+        "sanctioned",
+        "On a sanctions list"
+      ],
+      [
+        "financial_crime",
+        "Linked to financial crime"
+      ],
+      [
+        "darkweb_transactions",
+        "Linked to dark-web transactions"
+      ],
+      [
+        "blackmail_activities",
+        "Linked to blackmail"
+      ],
+      [
+        "fake_kyc",
+        "Linked to fake identity checks"
+      ],
+      [
+        "malicious_mining_activities",
+        "Linked to malicious mining"
+      ],
+      [
+        "honeypot_related_address",
+        "Linked to honeypot tokens"
+      ]
+    ],
+    "ETHER": [
+      "0x4200000000000000000000000000000000000006",
+      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    ]
+  }
 };
