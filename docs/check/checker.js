@@ -438,7 +438,11 @@ async function goplus(fetchImpl, path) {
 }
 
 async function registeredOn(fetchImpl, parsed) {
-  const record = await getJson(fetchImpl, `${RDAP_URL}/${registrableDomain(parsed.asciiHost)}`);
+  const response = await fetchImpl(`${RDAP_URL}/${registrableDomain(parsed.asciiHost)}`);
+  // rdap.org redirects to the registry it knows. A 404 with no redirect means it knows none.
+  if (response.status === 404) throw new Error(response.redirected ? "the registry has no record of this domain" : "this registry doesn't publish dates");
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const record = await response.json();
   const when = Date.parse(record.events?.find((e) => e.eventAction === "registration")?.eventDate);
   if (Number.isNaN(when)) throw new Error("no registration date");
   return when;
@@ -470,7 +474,7 @@ function reporter(target, kind) {
       if (outcome.status === "fulfilled") {
         report.checks.push({ name, ran: true, note: read(outcome.value) ?? "", local });
       } else {
-        report.checks.push({ name, ran: false, note: `Unreachable: ${outcome.reason.message}`, local });
+        report.checks.push({ name, ran: false, note: `No answer: ${outcome.reason.message}`, local });
       }
     },
     finish() {

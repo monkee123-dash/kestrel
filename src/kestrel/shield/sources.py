@@ -195,6 +195,9 @@ class DomainAge:
         try:
             resp = await self.client.get(f"{RDAP_BASE}/{domain}", headers={"Accept": "application/rdap+json"})
             if resp.status_code == 404:
+                # rdap.org redirects to the registry it knows. A 404 with no redirect means it knows none.
+                if resp.history:
+                    raise SourceUnavailable("The registry has no record of this domain. It may not be registered")
                 raise SourceUnavailable("This domain's registry doesn't publish registration dates")
             resp.raise_for_status()
             events = resp.json().get("events") or []

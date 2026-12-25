@@ -99,7 +99,7 @@ test("full check: with every source down it says so, never an all-clear", async 
   const r = await checkLink("https://example-site.com", { fetchImpl });
   assert.equal(r.verdict, "unknown");
   assert.deepEqual(r.checks.map((c) => c.ran), [true, false, false, false, false]);
-  assert.match(r.checks[1].note, /Unreachable/);
+  assert.match(r.checks[1].note, /No answer/);
   assert.equal((await checkLink("uniswap-airdrop-claim.com", { fetchImpl })).verdict, "danger");
 });
 

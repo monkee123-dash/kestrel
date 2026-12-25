@@ -11,7 +11,15 @@ import respx
 from kestrel.shield import onchain, source_scan, url_check
 from kestrel.shield.engine import InvalidTarget, Shield, detect_kind, flatten_etherscan_source
 from kestrel.shield.models import CheckStatus, Report, Severity, TargetKind, Verdict
-from kestrel.shield.sources import GOPLUS_BASE, METAMASK_CONFIG, RDAP_BASE, SCAMSNIFFER_DOMAINS
+from kestrel.shield.sources import (
+    GOPLUS_BASE,
+    METAMASK_CONFIG,
+    RDAP_BASE,
+    SCAMSNIFFER_DOMAINS,
+    DomainAge,
+    SourceUnavailable,
+    make_client,
+)
 from tests import scam_set as S
 
 OWNER = "0x1111111111111111111111111111111111111111"
@@ -386,3 +394,16 @@ def test_secrets_are_refused(secret: str) -> None:
 async def test_unsupported_chain_is_rejected(shield: Shield) -> None:
     with pytest.raises(InvalidTarget):
         await shield.check(TOKEN, "999")
+
+
+@respx.mock
+async def test_domain_age_tells_an_unregistered_domain_from_an_unknown_registry() -> None:
+    registry = "https://rdap.registry.example/domain/gone.com"
+    respx.get(f"{RDAP_BASE}/gone.com").mock(return_value=httpx.Response(302, headers={"location": registry}))
+    respx.get(registry).mock(return_value=httpx.Response(404))
+    respx.get(f"{RDAP_BASE}/site.zz").mock(return_value=httpx.Response(404))
+    ages = DomainAge(make_client())
+    with pytest.raises(SourceUnavailable, match="may not be registered"):
+        await ages.registered("gone.com")
+    with pytest.raises(SourceUnavailable, match="doesn't publish"):
+        await ages.registered("site.zz")
