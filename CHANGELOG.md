@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.0 (unreleased)
+
+Kestrel reads what your wallet is asking you to sign.
+
+- Signing requests: paste the typed data, transaction, call data or sign-in message from your wallet. Kestrel explains what it would do and warns about unlimited or never-ending approvals, permits, NFTs offered for nothing, fake claims, wallet takeovers and sign-ins for the wrong site. The request is read on your computer, and the addresses that would gain something are checked with GoPlus. In the app, the website, the terminal and the MCP server.
+- Solana tokens: freeze and mint powers, transfer fees and hooks, and how much a few wallets hold.
+- Links: MetaMask's phishing list, a warning for domains registered in the last 60 days, about 38 more brands, and wallet pages on free hosting. Names that only contain a brand ("berachain", "chainlink") are no longer called fakes.
+- A link that only Kestrel's own rules could check now says "Couldn't check" instead of "No warnings found".
+- Recovery phrases and private keys pasted by mistake are refused before anything is looked up or saved.
+- A home screen that starts with the checker, clearer navigation, and "What to do now" steps on every "Don't sign".
+- Add or remove API keys in Setup, without a terminal.
+- Bounties: reposted listings, giveaway spam and implausible rewards are left out.
+- Website: signing requests in the checker, and link previews when the site is shared.
+- Fixed install instructions: Kestrel isn't on PyPI yet, so they now install from GitHub.
+
 ## 0.3.0 (2026-12-04)
 
 Paper trading, a tax log for Australians, and Kestrel Pro.

@@ -1,6 +1,7 @@
 export type Severity = "info" | "caution" | "danger";
 export type Verdict = "safe" | "caution" | "danger" | "unknown";
-export type Kind = "url" | "address" | "source";
+export type Kind = "url" | "address" | "source" | "request";
+export type KeyName = "goplus" | "etherscan" | "github" | "superteam";
 
 export interface Finding {
   code: string;
@@ -49,7 +50,7 @@ export interface ApprovalsResponse {
 
 export interface Health {
   version: string;
-  keys: { goplus: boolean; etherscan: boolean; github: boolean; superteam: boolean };
+  keys: Record<KeyName, boolean>;
   chains: Record<string, string>;
   default_chain: string;
   pro?: boolean;
@@ -93,6 +94,9 @@ export const api = {
     request<ApprovalsResponse>(`/api/approvals/${encodeURIComponent(chain)}/${encodeURIComponent(owner)}`),
   history: () => request<HistoryRow[]>("/api/history?limit=100"),
   historyItem: (id: number) => request<Report>(`/api/history/${id}`),
+  saveKey: (name: KeyName, value: string) =>
+    request<Record<KeyName, boolean>>(`/api/keys/${name}`, { method: "PUT", body: JSON.stringify({ value }) }),
+  removeKey: (name: KeyName) => request<Record<KeyName, boolean>>(`/api/keys/${name}`, { method: "DELETE" }),
   clearHistory: () => request<{ ok: boolean }>("/api/history", { method: "DELETE" }),
 };
 

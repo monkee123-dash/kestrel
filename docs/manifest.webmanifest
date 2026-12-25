@@ -1,7 +1,7 @@
 {
-  "name": "Kestrel: check a link",
+  "name": "Kestrel: check before you sign",
   "short_name": "Kestrel",
-  "description": "Check a crypto link for scam signs before you connect your wallet.",
+  "description": "Check a crypto link or a signing request for scam signs before you sign.",
   "start_url": "./check/",
   "scope": "./",
   "display": "standalone",

@@ -1,10 +1,10 @@
 # Kestrel
 
-Check a crypto link, token or contract before you sign anything. Find paid crypto
+Check a crypto link, token, contract or wallet signing request before you sign. Find paid crypto
 work, research airdrops, practise trading with paper money, and keep an AUD tax log.
 
-Kestrel runs on your own computer. Paste a link, a `0x` address or a contract's
-source code, and it tells you in plain English whether it shows signs of a scam, what
+Kestrel runs on your own computer. Paste a link, an address, a
+contract's source code or what your wallet is asking you to sign, and it tells you in plain English whether it shows signs of a scam, what
 it found, where that came from, and which checks couldn't run.
 
 It never asks for a seed phrase or private key. Anything that does is a scam.
@@ -13,8 +13,10 @@ It never asks for a seed phrase or private key. Anything that does is a scam.
 
 | You paste | Kestrel checks |
 | --- | --- |
-| A link | Lookalike domains (including swapped letters and look-alike Unicode characters), airdrop and claim bait words, link shorteners, raw IP addresses, the [ScamSniffer](https://github.com/scamsniffer/scam-database) phishing list, and the GoPlus phishing-site database |
+| A link | Lookalike domains (including swapped letters and look-alike Unicode characters), airdrop and claim bait words, wallet pages on free hosting, link shorteners, raw IP addresses, domains registered in the last 60 days, the [ScamSniffer](https://github.com/scamsniffer/scam-database) and [MetaMask](https://github.com/MetaMask/eth-phishing-detect) phishing lists, and the GoPlus phishing-site database |
+| A signing request | What a signature or transaction would do, read on your computer: unlimited or never-ending approvals, permits, NFTs offered for nothing, fake claims that send your coins away, wallet takeovers, and sign-in messages for the wrong site. The addresses that would gain something are then checked with GoPlus |
 | A token or contract address | Honeypots, sell taxes, owner powers (minting, pausing, blacklisting, changing balances), fake copies of real tokens, airdrop-scam tokens, and addresses tied to theft. With an Etherscan key, it also scans the verified source |
+| A Solana token | Freeze and mint powers, transfer fees and hooks, and how much a few wallets hold |
 | Contract source code | Fake claim functions that pull your tokens or ETH, `setApprovalForAll` in claims, signature permits, `tx.origin` checks, `delegatecall`, self-destruct, upgradeability, owner-controlled fees and blocklists |
 | Your wallet address (Approvals tab) | Every token approval you've granted, riskiest first, with a link to revoke them |
 
@@ -74,17 +76,18 @@ then go to System Settings, Privacy & Security, and choose "Open Anyway".
 **With Python 3.11 or newer:**
 
 ```bash
-pipx install kestrel-shield        # or: pip install kestrel-shield
+pipx install git+https://github.com/monkee123-dash/kestrel
 kestrel serve                      # opens the app in your browser
-kestrel app                        # or in its own window: pipx install "kestrel-shield[desktop]"
 kestrel doctor                     # checks every data source answers from your computer
 ```
 
-Until it's published on PyPI, install from the source folder instead:
+To open it in its own window with `kestrel app`, install the desktop extra:
 
 ```bash
-pipx install /path/to/kestrel
+pipx install "kestrel-shield[desktop] @ git+https://github.com/monkee123-dash/kestrel"
 ```
+
+Kestrel isn't on PyPI yet, so `pip install kestrel-shield` won't work.
 
 ## Use it from the terminal
 
@@ -92,6 +95,8 @@ pipx install /path/to/kestrel
 kestrel check uniswap-airdrop-claim.com
 kestrel check 0x6B175474E89094C44Da98b954EedeAC495271d0F --chain 1
 kestrel check ./SomeContract.sol
+kestrel check ./request.json          # a signing request saved to a file
+pbpaste | kestrel check -             # or piped in (macOS)
 kestrel approvals 0xYourPublicAddress --chain 8453
 ```
 
@@ -108,7 +113,7 @@ explain them; they can't sign, send, approve or trade anything.
 **Claude Code:** install this folder as a plugin, or add the server directly:
 
 ```bash
-pipx install "kestrel-shield[mcp]"
+pipx install "kestrel-shield[mcp] @ git+https://github.com/monkee123-dash/kestrel"
 claude mcp add kestrel -- kestrel mcp
 ```
 
@@ -120,7 +125,8 @@ claude mcp add kestrel -- kestrel mcp
 
 ## Optional API keys
 
-Kestrel works without keys. Free keys switch on extra checks:
+Kestrel works without keys. Free keys switch on extra checks. Add them in Setup, or from
+the terminal:
 
 - **Etherscan** (verified source scanning): get one at <https://etherscan.io/myapikey>, then `kestrel keys set etherscan`.
 - **GoPlus** (higher rate limits): `kestrel keys set goplus`.
@@ -132,7 +138,7 @@ the service they belong to. You can also set `KESTREL_ETHERSCAN_KEY` or
 ## Supported chains
 
 Ethereum, BNB Chain, Polygon, Arbitrum One, Optimism, Base, zkSync Era, Linea, Scroll
-and Avalanche C-Chain.
+and Avalanche C-Chain, plus Solana for token checks.
 
 ## Limits
 
@@ -161,7 +167,7 @@ while `PUBLIC_KEYS` is empty.
 
 The website is `docs/`: the landing page and an in-browser link checker
 (`docs/check/checker.js`), published by the Website workflow. The checker is a port of
-`src/kestrel/shield/url_check.py`; its rule tables are generated with
+`src/kestrel/shield/url_check.py` and `signing.py`; its rule tables are generated with
 `python tools/export_web_rules.py`, and `node --test tests/web/parity.test.mjs` checks
 it gives the same findings as the app for every test link. Launch drafts are in `launch/`.
 
@@ -171,5 +177,5 @@ attaches installers to the GitHub release when a version tag is pushed.
 
 ## Licence
 
-Apache 2.0. See [LICENSE](LICENSE). The ScamSniffer list is downloaded at runtime from
-its own repository and is not bundled.
+Apache 2.0. See [LICENSE](LICENSE). The ScamSniffer and MetaMask lists are downloaded at
+runtime from their own repositories and are not bundled.

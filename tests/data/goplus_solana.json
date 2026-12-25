@@ -1,0 +1,106 @@
+{
+ "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+  "balance_mutable_authority": {
+   "authority": [],
+   "status": "0"
+  },
+  "closable": {
+   "authority": [],
+   "status": "0"
+  },
+  "default_account_state": "1",
+  "non_transferable": "0",
+  "transfer_fee": {},
+  "transfer_fee_upgradable": {
+   "authority": [],
+   "status": "0"
+  },
+  "transfer_hook": [],
+  "creators": [],
+  "freezable": {
+   "authority": [
+    {
+     "address": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+     "malicious_address": 0
+    }
+   ],
+   "status": "1"
+  },
+  "mintable": {
+   "authority": [
+    {
+     "address": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+     "malicious_address": 0
+    }
+   ],
+   "status": "1"
+  },
+  "holder_count": "9829322",
+  "metadata": {
+   "description": "",
+   "name": "USD Coin",
+   "symbol": "USDC",
+   "uri": ""
+  },
+  "trusted_token": 1,
+  "holders": [
+   {
+    "account": "7VHUFJHWu2CuExkJcJrzhQPJ2oygupTWkL2A2For4BmE",
+    "is_locked": 0,
+    "percent": "0.2166"
+   }
+  ]
+ },
+ "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN": {
+  "balance_mutable_authority": {
+   "authority": [],
+   "status": "0"
+  },
+  "closable": {
+   "authority": [],
+   "status": "0"
+  },
+  "default_account_state": "1",
+  "non_transferable": "0",
+  "transfer_fee": {},
+  "transfer_fee_upgradable": {
+   "authority": [],
+   "status": "0"
+  },
+  "transfer_hook": [],
+  "creators": [
+   {
+    "address": "5e2qRc1DNEXmyxP8qwPwJhRWjef7usLyi7v5xjqLr5G7",
+    "malicious_address": 0
+   }
+  ],
+  "freezable": {
+   "authority": [],
+   "status": "0"
+  },
+  "mintable": {
+   "authority": [],
+   "status": "0"
+  },
+  "holder_count": "694283",
+  "metadata": {
+   "description": "",
+   "name": "OFFICIAL TRUMP",
+   "symbol": "TRUMP",
+   "uri": ""
+  },
+  "trusted_token": 0,
+  "holders": [
+   {
+    "account": "2RH6rUTPBJ9rUDPpuV9b8z1YL56k1tYU6Uk5ZoaEFFSK",
+    "is_locked": 0,
+    "percent": "0.6761"
+   },
+   {
+    "account": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+    "is_locked": 0,
+    "percent": "0.0570"
+   }
+  ]
+ }
+}

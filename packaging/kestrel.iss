@@ -1,5 +1,5 @@
 ; Inno Setup script for the Windows installer. Built by .github/workflows/desktop.yml:
-;   iscc /DAppVersion=0.3.0 packaging\kestrel.iss
+;   iscc /DAppVersion=0.4.0 packaging\kestrel.iss
 ; Installs for the current user only, so it needs no administrator rights.
 
 #ifndef AppVersion

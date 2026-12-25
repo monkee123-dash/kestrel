@@ -20,6 +20,7 @@ INSTRUCTIONS = (
     "Kestrel also shows a simulated paper trading account, runs backtests, and summarises the user's AUD tax log; "
     "paper results are simulated and none of these tools can trade, move funds or give tax advice. "
     "Kestrel Shield checks crypto links, token and contract addresses, and Solidity source for scam patterns, "
+    "explains what a wallet signing request would do, "
     "and lists a wallet's token approvals. Results come from fixed rules and public security databases. "
     "Always show the user the verdict, the findings and which checks didn't run. Never ask for a seed phrase "
     "or private key: these tools only need public addresses."
@@ -39,10 +40,11 @@ def _shield() -> Shield:
 
 @server.tool(name="shield_check", title="Check a link, address or contract")
 async def shield_check(target: str, chain_id: str = "1") -> dict[str, Any]:
-    """Check a crypto link, a 0x token/contract/wallet address, or pasted Solidity source.
+    """Check a crypto link, a token/contract/wallet address, a wallet signing request, or pasted Solidity source.
 
     Args:
-        target: The URL, 0x address, or Solidity source code to check.
+        target: The URL, 0x address, Solana token address, Solidity source, or signing request (EIP-712 typed
+            data JSON, a transaction as JSON, or 0x call data) to check. Never pass a seed phrase or private key.
         chain_id: EVM chain id for addresses, e.g. "1" Ethereum, "8453" Base, "42161" Arbitrum.
     """
     shield = _shield()
