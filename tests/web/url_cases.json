@@ -20,6 +20,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"claim\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 298.5671986047903,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -37,6 +44,13 @@
     "This site imitates Uniswap",
     "The address looks like Uniswap but isn't one of its official sites (uniswap.org, app.uniswap.org). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 181.9592976947547,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -54,7 +68,9 @@
     "This site imitates MetaMask",
     "The address looks like MetaMask but isn't one of its official sites (metamask.io). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -57.706999999999994,
+  "model_finding": null
  },
  {
   "link": "https://metаmask.io",
@@ -77,7 +93,9 @@
     "The address uses look-alike characters",
     "It contains non-English letters that display like normal ones. Its real address is xn--metmask-4fg.io."
    ]
-  ]
+  ],
+  "model_score": 46.76081133559256,
+  "model_finding": null
  },
  {
   "link": "0pensea.io",
@@ -94,7 +112,9 @@
     "This site imitates OpenSea",
     "The address looks like OpenSea but isn't one of its official sites (opensea.io). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -64.523650798489,
+  "model_finding": null
  },
  {
   "link": "opensea.io.claim-rewards.xyz",
@@ -117,6 +137,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"claim\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 357.7936211488292,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -140,6 +167,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"eligib\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 145.171668243757,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -157,7 +191,9 @@
     "This site imitates Arbitrum",
     "The address looks like Arbitrum but isn't one of its official sites (arbitrum.io, arbitrum.foundation). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 94.893,
+  "model_finding": null
  },
  {
   "link": "coinbase-wallet-verify.net",
@@ -180,6 +216,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"verify\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 144.7331659644409,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -203,6 +246,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"airdrop\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 268.24964823798723,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -220,7 +270,9 @@
     "This site imitates Ledger",
     "The address looks like Ledger but isn't one of its official sites (ledger.com, ledger.fr, ledgerwallet.com). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -42.107,
+  "model_finding": null
  },
  {
   "link": "https://claim.zksync-drop.top",
@@ -249,6 +301,13 @@
     "The .top ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 361.8238065273391,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -272,6 +331,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"airdrop\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 203.11419561548144,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -289,7 +355,9 @@
     "This site imitates Revoke.cash",
     "The address looks like Revoke.cash but isn't one of its official sites (revoke.cash). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 69.64231584155749,
+  "model_finding": null
  },
  {
   "link": "hyperliquid-points.xyz",
@@ -306,6 +374,13 @@
     "This site imitates Hyperliquid",
     "The address looks like Hyperliquid but isn't one of its official sites (hyperliquid.xyz). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 261.3035418443153,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -323,6 +398,13 @@
     "This site imitates Uniswap",
     "The address looks like Uniswap but isn't one of its official sites (uniswap.org, app.uniswap.org). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 102.97361022576078,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -340,7 +422,9 @@
     "This site imitates MetaMask",
     "The address looks like MetaMask but isn't one of its official sites (metamask.io). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -1.005584566461458,
+  "model_finding": null
  },
  {
   "link": "http://192.168.10.4/claim",
@@ -363,7 +447,9 @@
     "The connection isn't encrypted",
     "The link uses http, not https. Never connect a wallet over an unencrypted page."
    ]
-  ]
+  ],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "bit.ly/3xYz",
@@ -380,7 +466,9 @@
     "This is a shortened link",
     "A link shortener hides the real destination. Open it in a safe place first, then check the address it leads to."
    ]
-  ]
+  ],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "free-token-rewards.click",
@@ -403,6 +491,13 @@
     "The .click ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 175.31864130576506,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -413,7 +508,9 @@
   "official": "uniswap",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://metamask.io/download",
@@ -423,7 +520,9 @@
   "official": "metamask",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "opensea.io",
@@ -433,7 +532,9 @@
   "official": "opensea",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "revoke.cash",
@@ -443,7 +544,9 @@
   "official": "revoke",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "ledgerinsights.com",
@@ -453,7 +556,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -16.141661593309642,
+  "model_finding": null
  },
  {
   "link": "jup.ag",
@@ -463,7 +568,9 @@
   "official": "jupiter",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "github.com/scamsniffer",
@@ -473,7 +580,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "docs.arbitrum.io",
@@ -483,7 +592,9 @@
   "official": "arbitrum",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://www.coingecko.com/en/coins/ethereum",
@@ -493,7 +604,9 @@
   "official": "coingecko",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "superteam.fun/earn",
@@ -503,7 +616,9 @@
   "official": "superteam",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://finance.yahoo.com/quote/BTC-USD",
@@ -513,7 +628,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": 27.735290755678754,
+  "model_finding": null
  },
  {
   "link": "https://www.zksync.io",
@@ -523,7 +640,9 @@
   "official": "zksync",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "rabbit-hole.gg",
@@ -533,7 +652,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -26.391758941271956,
+  "model_finding": null
  },
  {
   "link": "https://xn--metamsk-1fg.io",
@@ -556,7 +677,9 @@
     "The address uses look-alike characters",
     "It contains non-English letters that display like normal ones. Its real address is xn--metamsk-1fg.io."
    ]
-  ]
+  ],
+  "model_score": 70.30520060441148,
+  "model_finding": null
  },
  {
   "link": "https://uniswäp.org",
@@ -579,7 +702,9 @@
     "The address uses look-alike characters",
     "It contains non-English letters that display like normal ones. Its real address is xn--uniswp-fua.org."
    ]
-  ]
+  ],
+  "model_score": 88.05484139744058,
+  "model_finding": null
  },
  {
   "link": "https://appuniswap.org",
@@ -596,7 +721,9 @@
     "This site imitates Uniswap",
     "The address looks like Uniswap but isn't one of its official sites (uniswap.org, app.uniswap.org). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 57.51875570742041,
+  "model_finding": null
  },
  {
   "link": "https://UNISWAP-Claim.COM/airdrop?ref=1",
@@ -619,6 +746,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"claim\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 248.4743376341983,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -636,6 +770,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"claim\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 131.07697260970397,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -659,7 +800,9 @@
     "The connection isn't encrypted",
     "The link uses http, not https. Never connect a wallet over an unencrypted page."
    ]
-  ]
+  ],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://metamask.io:443/download",
@@ -669,7 +812,9 @@
   "official": "metamask",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://bit.ly",
@@ -686,7 +831,9 @@
     "This is a shortened link",
     "A link shortener hides the real destination. Open it in a safe place first, then check the address it leads to."
    ]
-  ]
+  ],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://cl.ly/abc",
@@ -696,7 +843,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -151.107,
+  "model_finding": null
  },
  {
   "link": "https://rnyetherwallet.com",
@@ -713,7 +862,9 @@
     "This site imitates MyEtherWallet",
     "The address looks like MyEtherWallet but isn't one of its official sites (myetherwallet.com). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 1.5407592646435546,
+  "model_finding": null
  },
  {
   "link": "https://vvalletconnect.com",
@@ -730,7 +881,9 @@
     "This site imitates WalletConnect",
     "The address looks like WalletConnect but isn't one of its official sites (walletconnect.com, walletconnect.org, walletconnect.network, reown.com). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 4.703036924811933,
+  "model_finding": null
  },
  {
   "link": "https://eigen1ayer.xyz",
@@ -747,6 +900,13 @@
     "This site imitates EigenLayer",
     "The address looks like EigenLayer but isn't one of its official sites (eigenlayer.xyz). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 133.69019133700866,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -757,7 +917,9 @@
   "official": "lido",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://lido-rewards.fi",
@@ -780,6 +942,13 @@
     "The address uses airdrop or claim bait words",
     "Words like \"reward\" in a domain name are a common drainer pattern. Real projects announce claims on their main site."
    ]
+  ],
+  "model_score": 174.72633333333334,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -790,7 +959,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": 36.46466199626293,
+  "model_finding": null
  },
  {
   "link": "https://phantomforce.com",
@@ -800,7 +971,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -60.67947877713763,
+  "model_finding": null
  },
  {
   "link": "https://www.binance.com/en",
@@ -810,7 +983,9 @@
   "official": "binance",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://binance-verify.cfd",
@@ -839,6 +1014,13 @@
     "The .cfd ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 199.22869607854403,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -868,6 +1050,13 @@
     "The .sbs ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 194.93518066925213,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -897,6 +1086,13 @@
     "The .icu ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 333.5384716623249,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -907,7 +1103,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -141.7846414918157,
+  "model_finding": null
  },
  {
   "link": "https://docs.python.org",
@@ -917,7 +1115,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -133.72767122937438,
+  "model_finding": null
  },
  {
   "link": "https://trezor-io.web.app",
@@ -940,7 +1140,9 @@
     "This page is on free hosting (web.app)",
     "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
    ]
-  ]
+  ],
+  "model_score": 99.04327198381944,
+  "model_finding": null
  },
  {
   "link": "https://zksync.io",
@@ -950,7 +1152,9 @@
   "official": "zksync",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "https://zk-sync.io",
@@ -967,7 +1171,9 @@
     "This site imitates zkSync",
     "The address looks like zkSync but isn't one of its official sites (zksync.io, zksync.dev, zksync.network). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": 39.50649094826116,
+  "model_finding": null
  },
  {
   "link": "https://pancakeswap.finance.sbs",
@@ -990,6 +1196,13 @@
     "The .sbs ending is popular with throwaway sites",
     "This alone proves nothing, but it's worth noting alongside other signs."
    ]
+  ],
+  "model_score": 266.56375478530083,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1000,7 +1213,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": 8.643,
+  "model_finding": null
  },
  {
   "link": "behance.net",
@@ -1010,7 +1225,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -40.18302207262652,
+  "model_finding": null
  },
  {
   "link": "optimism.blockscout.com",
@@ -1020,7 +1237,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "ledger.swiss",
@@ -1037,7 +1256,9 @@
     "The address resembles Ledger",
     "It isn't one of Ledger's official sites (ledger.com, ledger.fr, ledgerwallet.com). It may be an unrelated site with a similar name. If you expected Ledger, don't use it."
    ]
-  ]
+  ],
+  "model_score": -88.857,
+  "model_finding": null
  },
  {
   "link": "ledger-support.com",
@@ -1054,6 +1275,13 @@
     "This site imitates Ledger",
     "The address looks like Ledger but isn't one of its official sites (ledger.com, ledger.fr, ledgerwallet.com). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 104.72418118210739,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1071,7 +1299,9 @@
     "The address resembles Coinbase",
     "It isn't one of Coinbase's official sites (coinbase.com). It may be an unrelated site with a similar name. If you expected Coinbase, don't use it."
    ]
-  ]
+  ],
+  "model_score": -39.79687463776818,
+  "model_finding": null
  },
  {
   "link": "vote-defi.com",
@@ -1088,6 +1318,13 @@
     "The address is built from crypto buzzwords",
     "It combines \"vote\" and \"defi\". Throwaway drainer sites are often named this way, so make sure you know who runs it."
    ]
+  ],
+  "model_score": 174.40748183364622,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1105,6 +1342,13 @@
     "This page is on free hosting (pages.dev)",
     "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
    ]
+  ],
+  "model_score": 107.32603524935281,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1122,7 +1366,9 @@
     "This page is on free hosting (github.io)",
     "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
    ]
-  ]
+  ],
+  "model_score": -162.90149471770337,
+  "model_finding": null
  },
  {
   "link": "swap-someone.github.io",
@@ -1139,7 +1385,9 @@
     "This page is on free hosting (github.io)",
     "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
    ]
-  ]
+  ],
+  "model_score": 30.893,
+  "model_finding": null
  },
  {
   "link": "uniswap.vercel.app",
@@ -1162,6 +1410,13 @@
     "This page is on free hosting (vercel.app)",
     "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
    ]
+  ],
+  "model_score": 168.9302151933519,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1179,7 +1434,9 @@
     "This site imitates 1inch",
     "The address looks like 1inch but isn't one of its official sites (1inch.io, 1inch.com, 1inch.network). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -50.607,
+  "model_finding": null
  },
  {
   "link": "linch.io",
@@ -1196,7 +1453,9 @@
     "This site imitates 1inch",
     "The address looks like 1inch but isn't one of its official sites (1inch.io, 1inch.com, 1inch.network). Fake copies of popular apps are the most common way wallets get drained."
    ]
-  ]
+  ],
+  "model_score": -145.3997465660585,
+  "model_finding": null
  },
  {
   "link": "merlinchain.io",
@@ -1206,7 +1465,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -115.75239617499066,
+  "model_finding": null
  },
  {
   "link": "trustwallet-connect.com",
@@ -1223,6 +1484,13 @@
     "This site imitates WalletConnect",
     "The address looks like WalletConnect but isn't one of its official sites (walletconnect.com, walletconnect.org, walletconnect.network, reown.com). Fake copies of popular apps are the most common way wallets get drained."
    ]
+  ],
+  "model_score": 212.08858785481584,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
  },
  {
@@ -1233,7 +1501,9 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": -31.907907010555334,
+  "model_finding": null
  },
  {
   "link": "reclaim-disclaimer.org",
@@ -1243,7 +1513,14 @@
   "official": null,
   "imitates": null,
   "own_registration": true,
-  "findings": []
+  "findings": [],
+  "model_score": 144.7842155130387,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
+  ]
  },
  {
   "link": "goerli.lineascan.build",
@@ -1253,7 +1530,9 @@
   "official": "linea",
   "imitates": null,
   "own_registration": false,
-  "findings": []
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
  },
  {
   "link": "wp.me/abc",
@@ -1270,6 +1549,189 @@
     "This is a shortened link",
     "A link shortener hides the real destination. Open it in a safe place first, then check the address it leads to."
    ]
+  ],
+  "model_score": null,
+  "model_finding": null
+ },
+ {
+  "link": "season-hyperfoundation.xyz",
+  "host": "season-hyperfoundation.xyz",
+  "ascii_host": "season-hyperfoundation.xyz",
+  "registrable": "season-hyperfoundation.xyz",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": 249.1505459458382,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
   ]
+ },
+ {
+  "link": "http://www.login-fo.icu:8080/x",
+  "host": "www.login-fo.icu",
+  "ascii_host": "www.login-fo.icu",
+  "registrable": "login-fo.icu",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [
+   [
+    "url.no_https",
+    "caution",
+    "The connection isn't encrypted",
+    "The link uses http, not https. Never connect a wallet over an unencrypted page."
+   ],
+   [
+    "url.cheap_tld",
+    "info",
+    "The .icu ending is popular with throwaway sites",
+    "This alone proves nothing, but it's worth noting alongside other signs."
+   ]
+  ],
+  "model_score": 152.76115361507027,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
+  ]
+ },
+ {
+  "link": "4-katanagov.pages.dev",
+  "host": "4-katanagov.pages.dev",
+  "ascii_host": "4-katanagov.pages.dev",
+  "registrable": "pages.dev",
+  "official": null,
+  "imitates": null,
+  "own_registration": false,
+  "findings": [
+   [
+    "url.free_host",
+    "caution",
+    "This page is on free hosting (pages.dev)",
+    "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
+   ]
+  ],
+  "model_score": 105.407660793905,
+  "model_finding": [
+   "url.model",
+   "caution",
+   "The address is written like known scam sites",
+   "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one."
+  ]
+ },
+ {
+  "link": "a1b2-c3d4-99-listing.pages.dev",
+  "host": "a1b2-c3d4-99-listing.pages.dev",
+  "ascii_host": "a1b2-c3d4-99-listing.pages.dev",
+  "registrable": "pages.dev",
+  "official": null,
+  "imitates": null,
+  "own_registration": false,
+  "findings": [
+   [
+    "url.free_host",
+    "caution",
+    "This page is on free hosting (pages.dev)",
+    "Anyone can publish a page there in minutes without buying a domain. Established crypto apps use their own domain, so don't connect a wallet here unless the project's main site links to it."
+   ]
+  ],
+  "model_score": 19.268,
+  "model_finding": null
+ },
+ {
+  "link": "sub.domain.of-some_quite-long-name-with-many-parts.example.co.uk",
+  "host": "sub.domain.of-some_quite-long-name-with-many-parts.example.co.uk",
+  "ascii_host": "sub.domain.of-some_quite-long-name-with-many-parts.example.co.uk",
+  "registrable": "example.co.uk",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": 8.671358387243927,
+  "model_finding": null
+ },
+ {
+  "link": "mantle.xyz",
+  "host": "mantle.xyz",
+  "ascii_host": "mantle.xyz",
+  "registrable": "mantle.xyz",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": null,
+  "model_finding": null
+ },
+ {
+  "link": "x.io",
+  "host": "x.io",
+  "ascii_host": "x.io",
+  "registrable": "x.io",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": -212.6719711574556,
+  "model_finding": null
+ },
+ {
+  "link": "pages.dev",
+  "host": "pages.dev",
+  "ascii_host": "pages.dev",
+  "registrable": "pages.dev",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": -148.60011432444173,
+  "model_finding": null
+ },
+ {
+  "link": "bäckerei-müller.de",
+  "host": "bäckerei-müller.de",
+  "ascii_host": "xn--bckerei-mller-bfb28a.de",
+  "registrable": "bäckerei-müller.de",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [
+   [
+    "url.punycode",
+    "caution",
+    "The address uses look-alike characters",
+    "It contains non-English letters that display like normal ones. Its real address is xn--bckerei-mller-bfb28a.de."
+   ]
+  ],
+  "model_score": -7.721370487937531,
+  "model_finding": null
+ },
+ {
+  "link": "wikipedia.org",
+  "host": "wikipedia.org",
+  "ascii_host": "wikipedia.org",
+  "registrable": "wikipedia.org",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": -168.107,
+  "model_finding": null
+ },
+ {
+  "link": "nytimes.com",
+  "host": "nytimes.com",
+  "ascii_host": "nytimes.com",
+  "registrable": "nytimes.com",
+  "official": null,
+  "imitates": null,
+  "own_registration": true,
+  "findings": [],
+  "model_score": -104.93668563706876,
+  "model_finding": null
  }
 ]

@@ -22,8 +22,8 @@ anyone to upvote, and write every reply yourself.
 >
 > Some design choices people may want to argue with:
 >
-> - The verdict comes from fixed rules, not a model. Any danger finding means "Don't
->   sign". If no check could run (offline, rate-limited), it says "Couldn't check"
+> - "Don't sign" comes from fixed rules and scam databases. A small model that runs
+>   locally can add a caution to a link, never a "Don't sign". If no check could run (offline, rate-limited), it says "Couldn't check"
 >   rather than showing an all-clear.
 > - Lookalike detection handles swapped letters and confusable Unicode, and checks
 >   against ScamSniffer's open list and GoPlus.

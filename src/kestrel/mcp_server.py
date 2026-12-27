@@ -21,7 +21,7 @@ INSTRUCTIONS = (
     "paper results are simulated and none of these tools can trade, move funds or give tax advice. "
     "Kestrel Shield checks crypto links, token and contract addresses, and Solidity source for scam patterns, "
     "explains what a wallet signing request would do, "
-    "and lists a wallet's token approvals. Results come from fixed rules and public security databases. "
+    "and lists a wallet's token approvals. Results come from fixed rules, a small local model for links, and public security databases. "
     "Always show the user the verdict, the findings and which checks didn't run. Never ask for a seed phrase "
     "or private key: these tools only need public addresses."
 )
