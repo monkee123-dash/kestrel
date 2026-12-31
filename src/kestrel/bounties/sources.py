@@ -45,7 +45,7 @@ SKILL_PATTERNS: dict[str, re.Pattern[str]] = {
     "community": re.compile(r"\b(community|ambassador|moderat|growth|marketing|event|meetup|social|discord|telegram)\w*", re.I),
 }
 
-AMOUNT_RE = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?", re.I)
+AMOUNT_RE = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k)?(?!\d|\.\d|e[+\d])", re.I)
 
 
 def tag_skills(text: str) -> list[str]:
@@ -109,10 +109,26 @@ def superteam_listing(raw: dict[str, Any]) -> Listing:
     )
 
 
+# "[BOUNTY $50] some/repo#70": a bot reposting another repo's issue. Nobody at the
+# reposting repo pays, so these are noise at best.
+MIRRORED = re.compile(r"[\w.-]+/[\w.-]+#\d+|\[bounty[^\]]*\]\s*(?=\S*[\d_-])[\w.-]+/[\w.-]+|^\W*radar\b", re.I)
+NO_REWARD = re.compile(r"(?<![\d.,])\$\s?0(?![\d.,])")
+MAX_PLAUSIBLE_USD = 1_000_000
+
+
+def is_noise(item: dict[str, Any]) -> bool:
+    """Whether a GitHub result only looks like a bounty: a repost, a bot log or a $0 task."""
+    title = str(item.get("title") or "")
+    labels = {str(lab.get("name", "")).lower() for lab in item.get("labels") or []}
+    return bool(MIRRORED.search(title) or NO_REWARD.search(title) or labels & {"zero-bounty", "radar"})
+
+
 def github_listing(item: dict[str, Any]) -> Listing:
     labels = [str(lab.get("name", "")) for lab in item.get("labels") or []]
     title = str(item.get("title") or "")
     amount = parse_usd_amount(" ".join(labels) + " " + title)
+    if amount is not None and not 0 < amount <= MAX_PLAUSIBLE_USD:
+        amount = None
     repo = str(item.get("repository_url") or "").removeprefix(f"{GITHUB_API}/repos/")
     return Listing(
         id=f"github:{item.get('id')}",
@@ -196,7 +212,7 @@ class GitHubBounties:
         self.token = token
         self._repo_cache: dict[str, str] = {}
 
-    async def search(self, per_query: int = 30) -> list[Listing]:
+    async def search(self, per_query: int = 60) -> list[Listing]:
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
@@ -211,6 +227,8 @@ class GitHubBounties:
                 )
                 resp.raise_for_status()
                 for item in resp.json().get("items", []):
+                    if is_noise(item):
+                        continue
                     listing = github_listing(item)
                     found[listing.id] = listing
             except (httpx.HTTPError, ValueError) as exc:

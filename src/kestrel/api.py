@@ -21,7 +21,7 @@ from kestrel.airdrops.scout import ELIGIBILITY_LESSONS, AirdropScout
 from kestrel.bounties.models import SKILLS
 from kestrel.bounties.rank import checklist
 from kestrel.bounties.service import BountyRadar, RadarResult
-from kestrel.config import Settings, data_dir, get_secret
+from kestrel.config import SECRET_NAMES, Settings, data_dir, delete_secret, get_secret, set_secret
 from kestrel.db import History, Watchlist
 from kestrel.ledger.store import Ledger
 from kestrel.paper.desk import PaperDesk, PaperStore
@@ -45,6 +45,10 @@ class Profile(BaseModel):
     wallet: str = ""
     skills: list[str] = Field(default_factory=list)
     default_chain: str = "1"
+
+
+class KeyValue(BaseModel):
+    value: str = Field(min_length=8, max_length=400)
 
 
 class WatchItem(BaseModel):
@@ -188,6 +192,38 @@ def create_app(
         current.save(base)
         return Profile(wallet=wallet, skills=skills, default_chain=p.default_chain)
 
+    def use_keys() -> dict[str, bool]:
+        """Hand the current keys to the running clients, so a new one works straight away."""
+        found = {name: get_secret(name) for name in SECRET_NAMES}
+        app.state.shield.use_keys(goplus=found["goplus"], etherscan=found["etherscan"])
+        app.state.radar.use_keys(superteam=found["superteam"], github=found["github"])
+        return {name: bool(v) for name, v in found.items()}
+
+    @app.put("/api/keys/{name}")
+    def put_key(name: str, body: KeyValue) -> dict[str, bool]:
+        """Save an API key in the system keychain. Keys can be written here but never read back."""
+        value = body.value.strip()
+        if name not in SECRET_NAMES:
+            raise HTTPException(status_code=404, detail="Unknown key")
+        words = value.split()
+        if len(words) > 1:
+            raise InvalidTarget("An API key has no spaces. Never paste a recovery phrase anywhere.")
+        try:
+            set_secret(name, value)
+        except Exception as exc:  # noqa: BLE001 - every keychain backend raises its own errors
+            raise HTTPException(
+                status_code=503,
+                detail=f"This computer's keychain isn't available. Set KESTREL_{name.upper()}_KEY as an environment variable instead.",
+            ) from exc
+        return use_keys()
+
+    @app.delete("/api/keys/{name}")
+    def remove_key(name: str) -> dict[str, bool]:
+        if name not in SECRET_NAMES:
+            raise HTTPException(status_code=404, detail="Unknown key")
+        delete_secret(name)
+        return use_keys()
+
     @app.get("/api/skills")
     async def skills() -> dict[str, str]:
         return SKILLS
@@ -240,7 +276,13 @@ def create_app(
         prof = Settings.load(base)
         out: dict[str, Any] = {"profile_complete": bool(prof.skills), "wallet": prof.wallet}
         radar = await request.app.state.radar.run(prof.skills)
-        out["bounties"] = [b.model_dump(mode="json") for b in radar.listings if not prof.skills or b.matched_skills][:3]
+        out["bounties"] = [
+            b.model_dump(mode="json")
+            for b in radar.listings
+            if (not prof.skills or b.matched_skills)
+            and not b.trust_warning
+            and (b.reward_usd is not None or b.source != "GitHub bounty")
+        ][:3]
         out["bounty_sources"] = [s.model_dump() for s in radar.sources]
         watched = {w["slug"] for w in request.app.state.watchlist.all()}
         try:

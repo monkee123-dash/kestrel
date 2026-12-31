@@ -112,24 +112,30 @@ form.ask {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 60px -20px rgba(0, 0, 0, 0.8);
 }
 form.ask:focus-within { border-color: rgba(179, 168, 255, 0.7); box-shadow: 0 0 0 4px rgba(139, 120, 255, 0.18), 0 20px 60px -20px rgba(0, 0, 0, 0.8); }
-form.ask input {
+form.ask textarea {
+  resize: none; overflow-y: auto; align-self: center;
   flex: 1; min-width: 0; font: 400 17px/1.4 var(--mono); padding: 12px 8px 12px 20px;
   border: 0; background: transparent; color: var(--ink);
 }
-form.ask input::placeholder { color: var(--faint); }
-form.ask input:focus { outline: none; }
+form.ask textarea::placeholder { color: var(--faint); }
+form.ask textarea:focus { outline: none; }
 form.ask button {
   font: 600 16px var(--sans); min-height: 52px; padding: 0 28px; border-radius: 999px; border: 0;
   background: var(--ink); color: #0a0e1c; cursor: pointer;
 }
 form.ask button:hover { background: #fff; }
 form.ask button:disabled { opacity: .65; cursor: progress; }
+form.ask.tall { border-radius: 28px; align-items: flex-end; }
+form.ask.tall textarea { font-size: 14px; text-align: left; }
+@media (min-width: 761px) { .hero:not(.check-page) { --horizon-top: 645px; padding-bottom: 220px; } } /* the headline fits on one line */
+.hero:has(form.tall)::before, .hero:has(form.tall) .horizon { --horizon-top: 960px; } /* keep the curve below a long request */
 .examples { margin: 18px auto 0; font-size: 14.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; }
 .examples button {
   font: 400 13.5px var(--mono); padding: 6px 12px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--ink);
 }
 .examples button:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.07); }
+.privacy a { color: inherit; }
 .privacy { font-size: 14px; color: var(--faint); max-width: 40em; margin: 20px auto 0; }
 
 /* ---------- Result card ---------- */
@@ -162,6 +168,7 @@ ul.findings li:last-child { border-bottom: 0; }
 .dot.danger { background: var(--danger); } .dot.caution { background: var(--caution); } .dot.info { background: var(--unknown); }
 ul.findings strong { display: block; } ul.findings p { margin: 2px 0 0; color: var(--muted); font-size: 15.5px; }
 ul.findings small { display: block; color: var(--faint); font-size: 13px; margin-top: 4px; }
+ol.steps { margin: 0; padding-left: 20px; } ol.steps li { padding: 3px 0; }
 ul.checks li { font-size: 15px; padding: 3px 0; } ul.checks .note { color: var(--muted); font-size: 14px; }
 .ok { color: var(--safe); } .skip { color: var(--unknown); }
 .notice { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 18px; }
@@ -192,7 +199,7 @@ section.band.deep { background: var(--deep); border-block: 1px solid var(--line)
 .vcard p { margin: 0; color: var(--muted); font-size: 15.5px; }
 .vcard.danger h3 { color: var(--danger); } .vcard.caution h3 { color: var(--caution); }
 .vcard.safe h3 { color: var(--safe); } .vcard.unknown h3 { color: var(--unknown); }
-.checks-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 64px; padding-top: 36px; border-top: 1px solid var(--line); }
+.checks-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 64px; padding-top: 36px; border-top: 1px solid var(--line); }
 .checks-list h3 { font-size: 18px; margin: 0 0 8px; letter-spacing: -0.01em; }
 .checks-list p { margin: 0; color: var(--muted); font-size: 15.5px; }
 
@@ -265,6 +272,9 @@ footer p { margin: 0 0 8px; max-width: 60em; }
 .hero.check-page h1 { font-size: clamp(40px, 6vw, 72px); }
 
 /* ---------- Small screens ---------- */
+@media (max-width: 1000px) {
+  .checks-list { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 900px) {
   .verdicts { grid-template-columns: repeat(2, 1fr); }
   .tile, .tile.wide { grid-column: span 3; }
@@ -283,10 +293,12 @@ footer p { margin: 0 0 8px; max-width: 60em; }
   .nav .links a { padding: 8px 8px; }
   .verdicts { grid-template-columns: 1fr; }
   form.ask { flex-direction: column; border-radius: 24px; }
-  form.ask input { padding: 12px 12px; text-align: center; }
+  form.ask textarea { flex: none; align-self: stretch; padding: 12px; text-align: center; }
+  form.ask.tall { align-items: stretch; }
   .result { padding: 16px; border-radius: 20px; }
   .verdict h2 { font-size: 26px; }
-  .hero { --horizon-top: 800px; }
+  .hero, .hero.check-page { --horizon-top: 850px; }
+  .hero:has(form.tall)::before, .hero:has(form.tall) .horizon { --horizon-top: 1090px; }
   .get { padding: 64px 16px 48px; border-radius: 24px; }
   .plan { padding: 24px; }
 }

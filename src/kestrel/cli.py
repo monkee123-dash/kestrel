@@ -391,8 +391,10 @@ def main(argv: list[str] | None = None) -> int:
     p_app.add_argument("--port", type=int, default=DEFAULT_PORT)
     p_app.add_argument("--browser", action="store_true", help="Use the browser instead of a window")
 
-    p_check = sub.add_parser("check", help="Check a link, address or contract source file")
-    p_check.add_argument("target", help="A link, a 0x address, or a path to a .sol file")
+    p_check = sub.add_parser("check", help="Check a link, address, signing request or contract source file")
+    p_check.add_argument(
+        "target", help="A link, an address, a signing request, a path to a .sol or .json file, or - to read it from a pipe"
+    )
     p_check.add_argument("--chain", default="1", help="Chain id for addresses (default 1, Ethereum)")
     p_check.add_argument("--json", action="store_true", help="Print the full report as JSON")
 
@@ -448,7 +450,9 @@ def main(argv: list[str] | None = None) -> int:
             return run_app(args.port, window=not args.browser)
         if args.cmd == "check":
             target = args.target
-            if target.endswith(".sol") and os.path.isfile(target):
+            if target == "-":
+                target = sys.stdin.read()
+            elif target.endswith((".sol", ".json")) and os.path.isfile(target):
                 with open(target, encoding="utf-8") as fh:
                     target = fh.read()
             return asyncio.run(_check(target, args.chain, args.json))

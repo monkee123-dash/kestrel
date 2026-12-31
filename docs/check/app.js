@@ -1,6 +1,6 @@
 // The check page: wires the form to checker.js and renders the report.
 // Everything untrusted is inserted with textContent, never as HTML.
-import { checkLink } from "./checker.js";
+import { check, secretWarning } from "./checker.js";
 
 const HEADLINE = { danger: "Don't sign", caution: "Read before signing", safe: "No warnings found", unknown: "Couldn't check" };
 const ICON = { danger: "!", caution: "!", info: "i" };
@@ -38,6 +38,38 @@ function appNotice(what) {
   );
 }
 
+const EXAMPLE_REQUESTS = {
+  permit: JSON.stringify(
+    {
+      primaryType: "Permit",
+      domain: { name: "USD Coin", chainId: 1, verifyingContract: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" },
+      message: { spender: "0x9999999999999999999999999999999999999999", value: String(2n ** 256n - 1n), deadline: String(2n ** 256n - 1n) },
+    },
+    null,
+    2,
+  ),
+};
+
+function nextSteps(report) {
+  if (report.verdict !== "danger") return [];
+  return [
+    el("h3", {}, "What to do now"),
+    el(
+      "ol",
+      { class: "steps" },
+      el("li", {}, report.kind === "request" ? "Reject the request in your wallet, then close the page that asked." : "Don't connect a wallet or sign anything. Close the page."),
+      el(
+        "li",
+        {},
+        "Already signed or approved something? Look through your approvals at ",
+        el("a", { href: "https://revoke.cash", rel: "noopener noreferrer" }, "revoke.cash"),
+        " or in the Kestrel app, and revoke any you don't recognise.",
+      ),
+      el("li", {}, "If you typed your recovery phrase anywhere, move what's left to a brand new wallet straight away. Revoking won't help."),
+    ),
+  ];
+}
+
 function render(report) {
   const v = report.verdict;
   const facts = Object.entries(report.facts);
@@ -66,6 +98,7 @@ function render(report) {
           ),
         )
       : null,
+    ...nextSteps(report),
     el("h3", {}, `Checks that ran (${report.checks.filter((c) => c.ran).length} of ${report.checks.length})`),
     el(
       "ul",
@@ -98,7 +131,14 @@ function render(report) {
 async function run(text) {
   const value = text.trim();
   if (!value) return;
-  if (/^0x[0-9a-fA-F]{40}$/.test(value)) {
+  const secret = secretWarning(value);
+  if (secret) {
+    input.value = ""; // don't leave it on screen
+    fit();
+    out.replaceChildren(el("p", { class: "error" }, secret));
+    return;
+  }
+  if (/^0x[0-9a-fA-F]{40}$/.test(value) || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) {
     out.replaceChildren(appNotice("Token and address"));
     return;
   }
@@ -109,7 +149,7 @@ async function run(text) {
   button.disabled = true;
   button.textContent = "Checking…";
   try {
-    render(await checkLink(value));
+    render(await check(value));
   } catch (err) {
     out.replaceChildren(el("p", { class: "error" }, err.message || "Something went wrong."));
   } finally {
@@ -118,14 +158,29 @@ async function run(text) {
   }
 }
 
+// The box is one line for a link and grows for a pasted request.
+function fit() {
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 260)}px`;
+  form.classList.toggle("tall", input.value.includes("\n") || input.scrollHeight > 80);
+}
+input.addEventListener("input", fit);
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   run(input.value);
 });
 
-for (const b of document.querySelectorAll("[data-example]")) {
+for (const b of document.querySelectorAll("[data-example], [data-request]")) {
   b.addEventListener("click", () => {
-    input.value = b.dataset.example;
+    input.value = b.dataset.example ?? EXAMPLE_REQUESTS[b.dataset.request];
+    fit();
     run(input.value);
   });
 }

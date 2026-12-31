@@ -7,7 +7,7 @@ const HEADLINE: Record<Verdict, string> = {
   unknown: "Couldn't check",
 };
 
-const KIND_LABEL = { url: "Link", address: "Address", source: "Contract source" } as const;
+const KIND_LABEL = { url: "Link", address: "Address", source: "Contract source", request: "Signing request" } as const;
 
 const GLYPH: Record<Severity, string> = { danger: "✕", caution: "!", info: "i" };
 const SEVERITY_LABEL: Record<Severity, string> = { danger: "Danger", caution: "Caution", info: "Note" };
@@ -27,7 +27,31 @@ function FindingItem({ f }: { f: Finding }) {
   );
 }
 
-export function ReportPanel({ report }: { report: Report }) {
+function NextSteps({ report, onOpenApprovals }: { report: Report; onOpenApprovals?: () => void }) {
+  if (report.verdict !== "danger") return null;
+  return (
+    <section className="next-steps">
+      <h3 className="section-title">What to do now</h3>
+      <ol>
+        <li>{report.kind === "request" ? "Reject the request in your wallet, then close the page that asked." : "Don't connect a wallet or sign anything. Close the page."}</li>
+        <li>
+          Already signed or approved something?{" "}
+          {onOpenApprovals ? (
+            <button className="link-button" onClick={onOpenApprovals}>
+              Check your approvals
+            </button>
+          ) : (
+            "Check your approvals"
+          )}{" "}
+          and revoke any you don't recognise.
+        </li>
+        <li>If you typed your recovery phrase anywhere, move what's left to a brand new wallet straight away. Revoking won't help.</li>
+      </ol>
+    </section>
+  );
+}
+
+export function ReportPanel({ report, onOpenApprovals }: { report: Report; onOpenApprovals?: () => void }) {
   const findings = [...report.findings].sort(
     (a, b) => rank(b.severity) - rank(a.severity),
   );
@@ -67,6 +91,8 @@ export function ReportPanel({ report }: { report: Report }) {
           </ul>
         </section>
       )}
+
+      <NextSteps report={report} onOpenApprovals={onOpenApprovals} />
 
       <section>
         <h3 className="section-title">

@@ -73,7 +73,7 @@ gated content you promised was free).
 >   tax agent.
 > - `kestrel doctor` checks every data source works from your computer.
 >
-> Install with `pipx install kestrel-shield`, then `kestrel serve`.
+> Install with `pipx install git+https://github.com/monkee123-dash/kestrel`, then `kestrel serve`.
 > Full changelog: https://github.com/monkee123-dash/kestrel/blob/main/CHANGELOG.md
 >
 > If something breaks, #bugs. If Kestrel missed a scam, #was-this-a-scam, so I can add

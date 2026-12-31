@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kestrel: check before you sign</title>
-<meta name="description" content="Paste a crypto link and see whether it shows signs of a scam before you connect your wallet. Free and open source. The desktop app adds token, contract and wallet checks, paper trading and an AUD tax log.">
+<meta name="description" content="Paste a crypto link or a wallet signing request and see whether it shows signs of a scam before you sign. Free and open source. The desktop app adds token, contract and wallet checks, paper trading and an AUD tax log.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kestrel">
+<meta property="og:title" content="Kestrel: check before you sign">
+<meta property="og:description" content="Paste a crypto link or a wallet signing request. Kestrel says in plain English whether it looks like a scam, and why. Free and open source.">
+<meta property="og:url" content="https://monkee123-dash.github.io/kestrel/">
+<meta property="og:image" content="https://monkee123-dash.github.io/kestrel/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kestrel's checker showing a Don't sign verdict.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://monkee123-dash.github.io/kestrel/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="site.css">
@@ -28,20 +39,21 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="horizon" aria-hidden="true"></div>
     <div class="wrap">
-      <h1 id="hero-title">Check any crypto link before you sign.</h1>
-      <p class="lede">Paste a link from a DM, an email or a post. Kestrel tells you in plain English whether it shows signs of a scam, and why.</p>
+      <h1 id="hero-title">Check it before you sign.</h1>
+      <p class="lede">Paste a crypto link, or what your wallet is asking you to sign. Kestrel tells you in plain English what it does and whether it looks like a scam.</p>
 
       <form class="ask" id="ask" autocomplete="off">
-        <label for="link" class="sr-only">Link to check</label>
-        <input id="link" name="link" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Paste a link" required>
+        <label for="link" class="sr-only">Link or signing request to check</label>
+        <textarea id="link" name="link" rows="1" spellcheck="false" autocapitalize="off" placeholder="Link or signing request" required></textarea>
         <button type="submit" id="go">Check</button>
       </form>
       <div class="examples">Try one:
         <button type="button" data-example="uniswap-airdrop-claim.com">uniswap-airdrop-claim.com</button>
         <button type="button" data-example="https://metаmask.io">metаmask.io</button>
+        <button type="button" data-request="permit">a signature that drains a wallet</button>
         <button type="button" data-example="app.uniswap.org">app.uniswap.org</button>
       </div>
-      <p class="privacy">This runs in your browser, with no Kestrel server and no tracking. The link is compared with ScamSniffer's public scam list and sent to GoPlus's phishing database. Never paste a seed phrase or private key anywhere.</p>
+      <p class="privacy">Runs in your browser, with no Kestrel server and no tracking. Links, and the addresses in a signing request, are checked with public scam databases (<a href="#faq-data">what gets sent</a>). Never paste a seed phrase or private key anywhere.</p>
 
       <div id="result" class="result" aria-live="polite" data-download="#download"></div>
     </div>
@@ -77,8 +89,9 @@
         <div class="vcard unknown"><h3>Couldn't check</h3><p>The lookups couldn't run. Kestrel says so, instead of pretending everything is fine.</p></div>
       </div>
       <div class="checks-list">
-        <div><h3>Links</h3><p>Lookalike domains, swapped letters and look-alike characters, claim bait, shorteners, raw IP addresses and two public phishing databases.</p></div>
-        <div><h3>Tokens and contracts</h3><p>Honeypots, sell taxes, owner powers to mint, pause or blacklist, fake copies of real tokens and addresses tied to theft.</p></div>
+        <div><h3>Links</h3><p>Lookalike domains, swapped letters and look-alike characters, claim bait, free hosting, domains registered days ago, and three public phishing lists covering hundreds of thousands of scam sites.</p></div>
+        <div><h3>Tokens and contracts</h3><p>Honeypots, sell taxes, owner powers to mint, pause or blacklist, fake copies of real tokens and addresses tied to theft, on ten networks. For Solana tokens, freeze and mint powers and who holds the supply.</p></div>
+        <div><h3>Signing requests</h3><p>What a signature or transaction would really do: unlimited approvals, permits with no end date, NFTs sold for nothing, fake claims that charge you and requests that hand over your whole wallet.</p></div>
         <div><h3>Contract source</h3><p>Fake claim functions that pull your tokens, approval-for-all in claims, signature permits, <code>delegatecall</code> and self-destruct.</p></div>
       </div>
     </div>
@@ -108,7 +121,7 @@
         <div><h3>A stop on every buy</h3><p>A fixed-rule risk engine caps a stop-out at 0.5% of the account and pauses buying after a 3% daily loss.</p></div>
         <div><h3>Backtests with costs</h3><p>Test a strategy on past candles with the same risk rules, plus spread and market impact.</p></div>
       </div>
-      <p class="fine">Simulated only. Past and simulated results don't predict real results, and many people who trade lose money. Live trading isn't part of Kestrel.</p>
+      <p class="fine">Simulated only, shown with sample data. Past and simulated results don't predict real results, and many people who trade lose money. Live trading isn't part of Kestrel.</p>
     </div>
   </section>
 
@@ -119,8 +132,8 @@
         <h2>Your crypto records, in Australian dollars.</h2>
         <p>Log what you earn, receive, buy and sell, valued in AUD on the day, with the details the ATO asks you to keep. Export it all as CSV for your tax agent.</p>
       </div>
-      <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/ledger.webp" width="1280" height="1081" loading="lazy" alt="The Ledger screen with entries in Australian dollars and a financial-year summary."></div>
-      <p class="fine">Estimates for your records, not tax advice. Pro adds a summary per financial year, with capital gains, the 12-month discount and losses carried forward.</p>
+      <div class="window"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/ledger.webp" width="1280" height="900" loading="lazy" alt="The Ledger screen with entries in Australian dollars and a financial-year summary."></div>
+      <p class="fine">Shown with sample entries. Estimates for your records, not tax advice. Pro adds a summary per financial year, with capital gains, the 12-month discount and losses carried forward.</p>
     </div>
   </section>
 
@@ -178,7 +191,7 @@
         </details>
         <details>
           <summary>Prefer the terminal, or use Claude?</summary>
-          <p>With Python 3.11 or newer: <code>pipx install kestrel-shield</code>, then <code>kestrel serve</code> to open the app, <code>kestrel check &lt;link&gt;</code> in a terminal, or <code>kestrel mcp</code> to use Kestrel's checks from Claude.</p>
+          <p>With Python 3.11 or newer: <code>pipx install git+https://github.com/monkee123-dash/kestrel</code>, then <code>kestrel serve</code> to open the app, <code>kestrel check &lt;link&gt;</code> in a terminal, or <code>kestrel mcp</code> to use Kestrel's checks from Claude (for that one, install with <code>pipx install "kestrel-shield[mcp] @ git+https://github.com/monkee123-dash/kestrel"</code>).</p>
         </details>
       </div>
     </div>
@@ -195,7 +208,7 @@
           <h3>Free</h3>
           <div class="price"><b>A$0</b>forever</div>
           <ul>
-            <li>Every link, token, contract and approval check</li>
+            <li>Every link, signature, token, contract and approval check</li>
             <li>Bounties and airdrop research</li>
             <li>Paper trading with one strategy and one bot</li>
             <li>Tax log entries and CSV export</li>
@@ -210,7 +223,7 @@
             <li>Tax summary for each financial year</li>
             <li>Licence checked on your computer, with nothing sent anywhere</li>
           </ul>
-          <p class="note">The first 100 founding licences are A$199, once, for life.</p>
+          <p class="note">Pro isn't on sale yet. It opens at launch, and the first 100 founding licences are A$199, once, for life.</p>
         </div>
       </div>
     </div>
@@ -220,7 +233,8 @@
     <div class="narrow">
       <div class="head"><h2>Questions.</h2></div>
       <details><summary>Does Kestrel see my wallet or my money?</summary><p>No. It never asks for a seed phrase, private key or exchange API key, and it can't sign or send anything. The Approvals tab reads your public address only, the same data anyone can see on a block explorer.</p></details>
-      <details><summary>What leaves my computer?</summary><p>Only requests to the public sources each feature uses. A link or address you check goes to the databases named in its result (such as GoPlus), prices come from the exchange you pick, and bounties come from public job boards. There's no analytics, no account and no tracking. The code is open, so you can check.</p></details>
+      <details><summary>Where do I find a signing request to paste?</summary><p>When your wallet pops up, it shows the data or message it wants you to sign. In most wallets you can expand the details and copy them. Paste that here before you confirm. Kestrel reads the typed data, transactions and call data that Ethereum-style wallets use. If it can't read something, it says so, and that's a good reason not to sign.</p></details>
+      <details id="faq-data"><summary>What leaves my computer?</summary><p>On this website, a link you check is compared here with ScamSniffer's and MetaMask's lists, then sent to GoPlus's phishing database, and its domain is looked up in the public domain registry through rdap.org. A signing request is read on this page. Only the addresses that would gain something go to GoPlus, and a site named in a sign-in message is checked like a link.</p><p>In the app: Only requests to the public sources each feature uses. A link or address you check goes to the databases named in its result (such as GoPlus), prices come from the exchange you pick, and bounties come from public job boards. There's no analytics, no account and no tracking. The code is open, so you can check.</p></details>
       <details><summary>Can it say something is safe when it isn't?</summary><p>Yes, no checker catches everything. Kestrel says what it checked and what it couldn't, and it never shows an all-clear when no check ran. Treat a clean result as "nothing found", not a guarantee.</p></details>
       <details><summary>Will paper trading make me money?</summary><p>No. It's practice with fake money. It shows realistic fees and slippage so you can see how a plan behaves before risking anything real, and most plans look worse once costs are included.</p></details>
       <details><summary>Is the tax log tax advice?</summary><p>No. It keeps your records and estimates the numbers in the ATO's terms. Check them with a registered tax agent.</p></details>

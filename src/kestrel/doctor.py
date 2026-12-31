@@ -18,6 +18,7 @@ from pathlib import Path
 from kestrel.config import data_dir, get_secret
 
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+SOLANA_USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 TIME_LIMIT = 25.0
 
 
@@ -57,7 +58,7 @@ def default_checks() -> list[Check]:
     from kestrel.bounties.sources import GitHubBounties, Superteam
     from kestrel.ledger.prices import aud_price
     from kestrel.paper.market import CcxtMarket
-    from kestrel.shield.sources import Etherscan, GoPlus, ScamSniffer, make_client
+    from kestrel.shield.sources import DomainAge, Etherscan, GoPlus, MetaMaskList, ScamSniffer, make_client
 
     async def data_folder() -> str:
         home = data_dir()
@@ -81,6 +82,24 @@ def default_checks() -> list[Check]:
             with tempfile.TemporaryDirectory() as tmp:
                 domains = await ScamSniffer(c, Path(tmp)).domains()
         return f"{len(domains):,} known phishing domains"
+
+    async def metamask() -> str:
+        async with make_client() as c:
+            with tempfile.TemporaryDirectory() as tmp:
+                domains = await MetaMaskList(c, Path(tmp)).domains()
+        return f"{len(domains):,} known phishing domains"
+
+    async def domain_age() -> str:
+        async with make_client() as c:
+            when = await DomainAge(c).registered("uniswap.org")
+        return f"uniswap.org registered {when.date().isoformat()}"
+
+    async def goplus_solana() -> str:
+        async with make_client() as c:
+            data = await GoPlus(c, get_secret("goplus")).solana_token_security(SOLANA_USDC)
+        if not data:
+            raise RuntimeError("GoPlus returned no data for USDC on Solana")
+        return "Solana token lookup answered"
 
     async def goplus_site() -> str:
         async with make_client() as c:
@@ -140,8 +159,11 @@ def default_checks() -> list[Check]:
         ("Data folder", data_folder),
         ("Keychain", keychain),
         ("ScamSniffer phishing list", scamsniffer),
+        ("MetaMask phishing list", metamask),
+        ("Domain registry (RDAP)", domain_age),
         ("GoPlus link checks", goplus_site),
         ("GoPlus token checks", goplus_token),
+        ("GoPlus Solana checks", goplus_solana),
         ("Etherscan source scan", etherscan),
         ("DefiLlama (airdrop research)", defillama),
         ("Superteam Earn (bounties)", superteam),

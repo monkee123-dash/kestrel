@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type HistoryRow, type Report } from "../api";
 
 const VERDICT = { danger: "Don't sign", caution: "Read first", safe: "No warnings", unknown: "Couldn't check" } as const;
-const KIND = { url: "Link", address: "Address", source: "Source" } as const;
+const KIND = { url: "Link", address: "Address", source: "Source", request: "Signing request" } as const;
 
 function when(iso: string) {
   const d = new Date(iso);
@@ -49,7 +49,10 @@ export function HistoryView({ onOpen }: { onOpen: (r: Report) => void }) {
                     <button
                       className="row-link"
                       onClick={() => {
-                        void api.historyItem(r.id).then(onOpen);
+                        void api
+                          .historyItem(r.id)
+                          .then(onOpen)
+                          .catch((e: Error) => setError(e.message));
                       }}
                     >
                       <span className="sub">{KIND[r.kind]}</span>

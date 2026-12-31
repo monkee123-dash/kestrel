@@ -237,6 +237,121 @@ def address_findings(data: dict[str, Any]) -> list[Finding]:
     return out
 
 
+def _status(data: dict[str, Any], key: str) -> bool:
+    part = data.get(key)
+    return isinstance(part, dict) and str(part.get("status")) == "1"
+
+
+def _bad_authority(data: Any) -> bool:
+    """Whether GoPlus ties any creator or authority on the token to past scams."""
+    if isinstance(data, dict):
+        return str(data.get("malicious_address", "0")) == "1" or any(_bad_authority(v) for v in data.values())
+    return isinstance(data, list) and any(_bad_authority(v) for v in data)
+
+
+# (field, severity, title, detail) for powers someone still holds over a Solana token.
+SOLANA_POWERS: tuple[tuple[str, Severity, str, str], ...] = (
+    (
+        "balance_mutable_authority",
+        Severity.DANGER,
+        "Someone can change anyone's balance",
+        "An authority on this token can take tokens straight out of your wallet.",
+    ),
+    (
+        "freezable",
+        Severity.CAUTION,
+        "Your tokens can be frozen",
+        "Someone can stop your wallet from selling or sending this token. Scam tokens use this to let people buy but never sell.",
+    ),
+    (
+        "mintable",
+        Severity.CAUTION,
+        "More tokens can be created at any time",
+        "Someone can mint new tokens and sell them, which pushes the price down.",
+    ),
+    (
+        "closable",
+        Severity.CAUTION,
+        "The token can be shut down",
+        "An authority can close the token's program account, which would leave you holding nothing.",
+    ),
+    (
+        "transfer_fee_upgradable",
+        Severity.CAUTION,
+        "The transfer fee can be changed",
+        "Someone can raise the fee taken on every transfer, including when you sell.",
+    ),
+)
+
+
+def solana_findings(data: dict[str, Any]) -> list[Finding]:
+    out: list[Finding] = []
+    trusted = str(data.get("trusted_token", "0")) == "1"
+
+    def add(code: str, severity: Severity, title: str, detail: str) -> None:
+        out.append(Finding(code=f"token.{code}", severity=severity, title=title, detail=detail, source=GP_TOKEN))
+
+    if _bad_authority({k: v for k, v in data.items() if k not in ("holders", "lp_holders")}):
+        add(
+            "bad_creator",
+            Severity.DANGER,
+            "Made or controlled by a known scammer",
+            "GoPlus ties an address behind this token to past scams.",
+        )
+    if str(data.get("non_transferable", "0")) == "1":
+        add(
+            "non_transferable",
+            Severity.DANGER,
+            "This token can't be sold or sent",
+            "It's locked to whichever wallet holds it, so any price shown is meaningless.",
+        )
+    if str(data.get("default_account_state", "")) == "2":
+        add(
+            "starts_frozen",
+            Severity.DANGER,
+            "New holders start frozen",
+            "You could buy this token and be unable to sell it until its authority unfreezes you.",
+        )
+    for key, severity, title, detail in SOLANA_POWERS:
+        if _status(data, key):
+            # Issuers of big stablecoins keep these powers by law, so for a token GoPlus
+            # recognises they're worth knowing but aren't a warning sign.
+            if trusted:
+                add(key, Severity.INFO, title, detail + " This is a recognised token, and regulated issuers keep this power.")
+            else:
+                add(key, severity, title, detail)
+    if data.get("transfer_hook") and not trusted:
+        add(
+            "transfer_hook",
+            Severity.CAUTION,
+            "Extra code runs on every transfer",
+            "The token calls another program whenever it moves, which can block a sale.",
+        )
+    holders = [h for h in data.get("holders") or [] if isinstance(h, dict)]
+    top = max((_ratio(h, "percent") or 0.0 for h in holders if str(h.get("is_locked", 0)) != "1"), default=0.0)
+    if top >= 0.3 and not trusted:
+        add(
+            "concentrated",
+            Severity.CAUTION,
+            f"One wallet holds {top:.0%} of the supply",
+            "If it sells, the price can collapse. Sometimes this is an exchange or a locked account, so check who it is.",
+        )
+    return out
+
+
+def solana_facts(data: dict[str, Any]) -> dict[str, str]:
+    meta = data.get("metadata") if isinstance(data.get("metadata"), dict) else {}
+    assert isinstance(meta, dict)
+    facts = {"Chain": "Solana", "Type": "Token"}
+    if meta.get("name") or meta.get("symbol"):
+        facts["Token"] = f"{str(meta.get('name') or '?')[:80]} ({str(meta.get('symbol') or '?')[:20]})"
+    if str(data.get("holder_count") or "").isdigit():
+        facts["Holders"] = f"{int(data['holder_count']):,}"
+    if str(data.get("trusted_token", "0")) == "1":
+        facts["Recognised by"] = "GoPlus trusted list"
+    return facts
+
+
 class Approval(BaseModel):
     """One live permission a wallet has given a contract to move a token."""
 

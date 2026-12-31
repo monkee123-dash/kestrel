@@ -41,6 +41,9 @@ def rank(listings: list[Listing], skills: list[str], now: datetime | None = None
                 reasons.append(f"About ${per_comp:,.0f} per competitor ({item.submissions} entries so far)")
             else:
                 reasons.append(f"${item.reward_usd:,.0f} reward, entry count unknown")
+        elif item.source == "GitHub bounty":
+            score -= 10  # a "bounty" label with no amount is often just a to-do
+            reasons.append("The issue doesn't say what it pays")
         else:
             score += 10
             reasons.append("Reward isn't in US dollars or is set by quote")

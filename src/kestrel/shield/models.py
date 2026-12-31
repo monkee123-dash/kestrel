@@ -37,6 +37,7 @@ class TargetKind(StrEnum):
     URL = "url"
     ADDRESS = "address"
     SOURCE = "source"
+    REQUEST = "request"
 
 
 class Finding(BaseModel):
@@ -55,6 +56,7 @@ class CheckStatus(BaseModel):
     name: str
     ran: bool
     note: str = ""
+    local: bool = Field(default=False, description="Runs from fixed rules on this computer, without asking a database.")
 
 
 class Report(BaseModel):
@@ -74,14 +76,17 @@ class Report(BaseModel):
         """Fixed rules, not a model's opinion.
 
         Any danger finding makes the report DANGER. Otherwise any caution finding makes
-        it CAUTION. If no check ran at all the answer is UNKNOWN, because silence from a
-        check that never ran is not evidence of safety.
+        it CAUTION. If no check ran the answer is UNKNOWN, because silence from a check
+        that never ran is not evidence of safety. The same goes for a link when only the
+        local rules ran: most scam addresses look ordinary, so without at least one scam
+        list there's no basis for "no warnings".
         """
         if any(f.severity is Severity.DANGER for f in self.findings):
             return Verdict.DANGER
         if any(f.severity is Severity.CAUTION for f in self.findings):
             return Verdict.CAUTION
-        if not any(c.ran for c in self.checks):
+        ran = [c for c in self.checks if c.ran]
+        if not ran or (self.kind is TargetKind.URL and all(c.local for c in ran)):
             return Verdict.UNKNOWN
         return Verdict.SAFE
 

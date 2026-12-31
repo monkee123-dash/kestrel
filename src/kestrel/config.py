@@ -71,3 +71,13 @@ def set_secret(name: str, value: str) -> None:
     import keyring
 
     keyring.set_password(KEYRING_SERVICE, name, value)
+
+
+def delete_secret(name: str) -> None:
+    """Forget a saved key. A key set as an environment variable isn't affected."""
+    try:
+        import keyring
+
+        keyring.delete_password(KEYRING_SERVICE, name)
+    except Exception:  # noqa: BLE001 - nothing saved, or no keychain: either way it's gone
+        return

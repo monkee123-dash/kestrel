@@ -1,39 +1,19 @@
 import { useState } from "react";
 import { api, type Health } from "../api";
+import { KeyRow } from "../components/KeyRow";
 import { ProfileEditor } from "../components/ProfileEditor";
 import { ProPanel } from "../components/ProPanel";
 
-function KeyRow({ name, set, what, url }: { name: string; set: boolean; what: string; url: string }) {
-  return (
-    <li className="key-row">
-      <div>
-        <h3>
-          {name} <span className={`pill ${set ? "v-safe" : "v-unknown"}`}>{set ? "Added" : "Not added"}</span>
-        </h3>
-        <p>{what}</p>
-        {!set && (
-          <p className="hint">
-            Get a free key at{" "}
-            <a href={url} target="_blank" rel="noreferrer noopener">
-              {new URL(url).hostname}
-            </a>
-            , then run <code>kestrel keys set {name.toLowerCase()}</code> in a terminal.
-          </p>
-        )}
-      </div>
-    </li>
-  );
-}
-
-export function SetupView({ health }: { health: Health | null }) {
+export function SetupView({ health, onKeysChanged }: { health: Health | null; onKeysChanged: () => void }) {
   const [cleared, setCleared] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   return (
     <section aria-labelledby="setup-title">
       <h1 id="setup-title">Setup</h1>
       <p className="lede">
         Kestrel works without any keys. Adding free API keys turns on extra checks. Keys are saved in your
-        computer's keychain, never in a file and never sent to Kestrel.
+        computer's keychain and only sent to the service they belong to.
       </p>
 
       <h2 className="section-title">Your profile</h2>
@@ -45,20 +25,26 @@ export function SetupView({ health }: { health: Health | null }) {
       <h2 className="section-title">Optional keys</h2>
       <ul className="keys">
         <KeyRow
+          id="etherscan"
           name="Etherscan"
-          set={!!health?.keys.etherscan}
+          onChange={onKeysChanged}
+          saved={!!health?.keys.etherscan}
           what="Reads a contract's verified source code so Kestrel can scan it for drainer patterns."
           url="https://etherscan.io/myapikey"
         />
         <KeyRow
+          id="goplus"
           name="GoPlus"
-          set={!!health?.keys.goplus}
+          onChange={onKeysChanged}
+          saved={!!health?.keys.goplus}
           what="Raises GoPlus rate limits. The free public tier works without one."
           url="https://gopluslabs.io/"
         />
         <KeyRow
+          id="github"
           name="GitHub"
-          set={!!health?.keys.github}
+          onChange={onKeysChanged}
+          saved={!!health?.keys.github}
           what="Raises GitHub's search limit for bounty issues. A token with no permissions is enough."
           url="https://github.com/settings/personal-access-tokens"
         />
@@ -73,14 +59,27 @@ export function SetupView({ health }: { health: Health | null }) {
         Your checks, paper trades and ledger live in one file on this computer. Nothing is uploaded. Clearing check
         history can't be undone; it doesn't touch the ledger.
       </p>
-      <button
-        className="secondary"
-        onClick={() => {
-          void api.clearHistory().then(() => setCleared(true));
-        }}
-      >
-        {cleared ? "History cleared" : "Clear history"}
-      </button>
+      {cleared ? (
+        <p role="status">Check history cleared.</p>
+      ) : confirming ? (
+        <div className="form-actions">
+          <button
+            className="secondary danger"
+            onClick={() => {
+              void api.clearHistory().then(() => setCleared(true));
+            }}
+          >
+            Yes, clear my check history
+          </button>
+          <button className="link-button" onClick={() => setConfirming(false)}>
+            Keep it
+          </button>
+        </div>
+      ) : (
+        <button className="secondary" onClick={() => setConfirming(true)}>
+          Clear check history
+        </button>
+      )}
 
       <h2 className="section-title">Use Kestrel from Claude</h2>
       <p>

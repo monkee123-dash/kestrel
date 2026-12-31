@@ -1,6 +1,6 @@
 {
   "name": "kestrel",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Check crypto links, tokens and contracts before you sign, find bounties, research airdrops, practise with paper trading and keep an AUD tax log. Read-only and local-first.",
   "license": "Apache-2.0",
   "keywords": ["crypto", "security", "scam", "web3", "wallet", "paper-trading", "tax", "australia"]

@@ -36,7 +36,7 @@ anyone to upvote, and write every reply yourself.
 > order book (with fees, slippage and a risk engine that requires a stop), and an AUD
 > tax ledger for Australians. Neither touches real money or keys.
 >
-> `pipx install kestrel-shield && kestrel serve`, or `kestrel check <link>` in a
+> `pipx install git+https://github.com/monkee123-dash/kestrel && kestrel serve`, or `kestrel check <link>` in a
 > terminal. Apache 2.0. Feedback very welcome, especially false negatives.
 
 **Likely questions, and honest answers to have ready**
@@ -67,7 +67,7 @@ version does before any mention of Pro.
 
 **Gallery (in order)**
 
-1. Check screen with a "Don't sign" verdict (`docs/img/check-light.webp`).
+1. Check screen with a "Don't sign" verdict (`docs/img/share.png`).
 2. The same in dark mode.
 3. Approvals list.
 4. Paper Desk, with "Simulated" visible.

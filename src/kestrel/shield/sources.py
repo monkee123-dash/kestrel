@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,8 @@ TIMEOUT = httpx.Timeout(12.0, connect=6.0)
 
 GOPLUS_BASE = "https://api.gopluslabs.io/api"
 SCAMSNIFFER_DOMAINS = "https://raw.githubusercontent.com/scamsniffer/scam-database/main/blacklist/domains.json"
+METAMASK_CONFIG = "https://raw.githubusercontent.com/MetaMask/eth-phishing-detect/main/src/config.json"
+RDAP_BASE = "https://rdap.org/domain"
 ETHERSCAN_V2 = "https://api.etherscan.io/v2/api"
 
 CHAINS: dict[str, str] = {
@@ -35,6 +38,10 @@ CHAINS: dict[str, str] = {
     "534352": "Scroll",
     "43114": "Avalanche C-Chain",
 }
+
+
+# Solana isn't an EVM chain, so it has no numeric id and only the token check applies.
+SOLANA = "solana"
 
 
 class SourceUnavailable(Exception):
@@ -88,6 +95,12 @@ class GoPlus:
             return None
         return result.get(address.lower()) or None
 
+    async def solana_token_security(self, address: str) -> dict[str, Any] | None:
+        result = await self._get("/v1/solana/token_security", {"contract_addresses": address})
+        if not isinstance(result, dict):
+            return None
+        return result.get(address) or None
+
     async def address_security(self, chain_id: str, address: str) -> dict[str, Any]:
         result = await self._get(f"/v1/address_security/{address}", {"chain_id": chain_id})
         return result if isinstance(result, dict) else {}
@@ -101,40 +114,102 @@ class GoPlus:
         return result if isinstance(result, list) else []
 
 
-class ScamSniffer:
-    """ScamSniffer's open phishing-domain list, cached on disk for a day.
+class DomainList:
+    """An open phishing-domain list, cached on disk for a day.
 
-    The list is downloaded at runtime from ScamSniffer's public repository and is never
-    bundled with Kestrel.
+    Lists are downloaded at runtime from their own public repositories and are never
+    bundled with Kestrel. The whole list is downloaded, so the link being checked is
+    never sent to its publisher.
     """
 
     MAX_AGE = 24 * 3600
+    url: str
+    name: str
+    filename: str
 
     def __init__(self, client: httpx.AsyncClient, cache_dir: Path) -> None:
         self.client = client
-        self.path = cache_dir / "scamsniffer-domains.json"
+        self.path = cache_dir / self.filename
         self._domains: set[str] | None = None
+        self._loaded_at = 0.0
+
+    def read(self, data: Any) -> list[Any]:
+        return data if isinstance(data, list) else []
 
     async def domains(self) -> set[str]:
-        if self._domains is not None:
+        if self._domains is not None and time.time() - self._loaded_at < self.MAX_AGE:
             return self._domains
         fresh = self.path.exists() and time.time() - self.path.stat().st_mtime < self.MAX_AGE
         if not fresh:
             try:
-                resp = await self.client.get(SCAMSNIFFER_DOMAINS)
+                resp = await self.client.get(self.url)
                 resp.raise_for_status()
-                data = resp.json()
+                rows = self.read(resp.json())
+                if not rows:
+                    raise ValueError("empty list")
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                self.path.write_text(json.dumps(data))
+                partial = self.path.with_suffix(".part")
+                partial.write_text(json.dumps(rows), encoding="utf-8")
+                partial.replace(self.path)
             except (httpx.HTTPError, ValueError, OSError):
                 if not self.path.exists():
-                    raise SourceUnavailable("ScamSniffer list unreachable and no cached copy") from None
+                    raise SourceUnavailable(f"{self.name} list unreachable and no cached copy") from None
         try:
-            data = json.loads(self.path.read_text())
+            data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            raise SourceUnavailable("ScamSniffer cache unreadable") from exc
+            raise SourceUnavailable(f"{self.name} cache unreadable") from exc
         self._domains = {str(d).strip().lower() for d in data if isinstance(d, str)}
+        self._loaded_at = time.time()
         return self._domains
+
+
+class ScamSniffer(DomainList):
+    url = SCAMSNIFFER_DOMAINS
+    name = "ScamSniffer"
+    filename = "scamsniffer-domains.json"
+
+
+class MetaMaskList(DomainList):
+    """The list MetaMask's own phishing warning uses."""
+
+    url = METAMASK_CONFIG
+    name = "MetaMask"
+    filename = "metamask-domains.json"
+
+    def read(self, data: Any) -> list[Any]:
+        rows = data.get("blacklist") if isinstance(data, dict) else None
+        return rows if isinstance(rows, list) else []
+
+
+class DomainAge:
+    """When a domain was registered, from its registry's public RDAP record."""
+
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        self.client = client
+        self.cache = _TTLCache(ttl_seconds=3600)
+
+    async def registered(self, domain: str) -> datetime:
+        cached = self.cache.get(domain)
+        if isinstance(cached, datetime):
+            return cached
+        try:
+            resp = await self.client.get(f"{RDAP_BASE}/{domain}", headers={"Accept": "application/rdap+json"})
+            if resp.status_code == 404:
+                # rdap.org redirects to the registry it knows. A 404 with no redirect means it knows none.
+                if resp.history:
+                    raise SourceUnavailable("The registry has no record of this domain. It may not be registered")
+                raise SourceUnavailable("This domain's registry doesn't publish registration dates")
+            resp.raise_for_status()
+            events = resp.json().get("events") or []
+            raw = next(str(e["eventDate"]) for e in events if e.get("eventAction") == "registration")
+            when = datetime.fromisoformat(raw)
+        except StopIteration:
+            raise SourceUnavailable("The registry's record has no registration date") from None
+        except (httpx.HTTPError, ValueError, KeyError, AttributeError, TypeError) as exc:
+            raise SourceUnavailable(f"Registry look-up failed: {exc.__class__.__name__}") from exc
+        when = when if when.tzinfo else when.replace(tzinfo=UTC)
+        self.cache.put(domain, when)
+        return when
 
 
 class Etherscan:

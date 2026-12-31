@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { api2, type Today } from "../api";
 import { BountyItem } from "../components/BountyItem";
+import { CheckBox, useCheckBox } from "../components/CheckBox";
 import { ProfileEditor } from "../components/ProfileEditor";
 import { usd } from "../format";
 
-type Go = (tab: "check" | "bounties" | "airdrops" | "approvals" | "setup") => void;
+type Go = (tab: "bounties" | "airdrops" | "approvals" | "setup") => void;
 
-export function TodayView({ go }: { go: Go }) {
+export function TodayView({ go, onCheck }: { go: Go; onCheck: (target: string) => void }) {
+  const { value, setValue } = useCheckBox();
   const [data, setData] = useState<Today | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,8 +23,16 @@ export function TodayView({ go }: { go: Go }) {
 
   return (
     <section aria-labelledby="today-title">
-      <h1 id="today-title">This week</h1>
-      <p className="lede">A short list of things worth your time, from the sources that answered just now.</p>
+      <h1 id="today-title">Not sure about a link? Check it first.</h1>
+      <p className="lede">Paste a link, an address, or what your wallet is asking you to sign.</p>
+      <CheckBox value={value} onChange={setValue} onCheck={() => value.trim() && onCheck(value)} />
+
+      <h2 className="week-title">This week</h2>
+      {!data && !error && (
+        <p className="empty" role="status">
+          Asking the bounty boards and airdrop sources…
+        </p>
+      )}
 
       {error && (
         <div className="banner" role="alert">
@@ -32,7 +42,7 @@ export function TodayView({ go }: { go: Go }) {
 
       {data && !data.profile_complete && (
         <div className="setup-prompt">
-          <h2>Start here: pick your skills</h2>
+          <h3>Pick your skills</h3>
           <p>Kestrel uses them to find paid work you can actually win.</p>
           <ProfileEditor compact onSaved={load} />
         </div>
@@ -42,7 +52,7 @@ export function TodayView({ go }: { go: Go }) {
         <div className="today">
           <section className="today-block">
             <div className="block-head">
-              <h2>Paid work that fits you</h2>
+              <h3>Paid work that fits you</h3>
               <button className="link-button" onClick={() => go("bounties")}>
                 See all bounties
               </button>
@@ -64,7 +74,7 @@ export function TodayView({ go }: { go: Go }) {
 
           <section className="today-block">
             <div className="block-head">
-              <h2>Protocols worth researching</h2>
+              <h3>Protocols worth researching</h3>
               <button className="link-button" onClick={() => go("airdrops")}>
                 Open airdrop research
               </button>
@@ -91,7 +101,7 @@ export function TodayView({ go }: { go: Go }) {
 
           <section className="today-block">
             <div className="block-head">
-              <h2>Wallet safety</h2>
+              <h3>Wallet safety</h3>
               <button className="link-button" onClick={() => go(data.wallet ? "approvals" : "setup")}>
                 {data.wallet ? "Review approvals" : "Add your wallet"}
               </button>
@@ -110,12 +120,6 @@ export function TodayView({ go }: { go: Go }) {
               </p>
             )}
             {data.approvals_error && <p className="hint">Couldn't check approvals: {data.approvals_error}</p>}
-            <p className="hint">
-              Got a link or token you're unsure about?{" "}
-              <button className="link-button" onClick={() => go("check")}>
-                Check it before you sign
-              </button>
-            </p>
           </section>
         </div>
       )}
