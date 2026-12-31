@@ -14,7 +14,7 @@ from pathlib import Path
 
 import httpx
 
-from kestrel.shield import onchain, signing, source_scan, url_check
+from kestrel.shield import link_model, onchain, signing, source_scan, url_check
 from kestrel.shield.models import CheckStatus, Finding, Report, Severity, TargetKind
 from kestrel.shield.sources import (
     CHAINS,
@@ -150,6 +150,10 @@ class Shield:
         for f in url_check.offline_findings(parsed):
             report.add(f)
         report.checks.append(CheckStatus(name="Lookalike and bait-word rules", ran=True, local=True))
+        likeness = link_model.finding(parsed)
+        if likeness:
+            report.add(likeness)
+        report.checks.append(CheckStatus(name=link_model.NAME, ran=True, local=True))
 
         aged = url_check.has_own_registration(parsed)
         scam_list, metamask, goplus, age = await asyncio.gather(

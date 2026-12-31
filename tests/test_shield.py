@@ -8,7 +8,7 @@ import httpx
 import pytest
 import respx
 
-from kestrel.shield import onchain, source_scan, url_check
+from kestrel.shield import link_model, onchain, source_scan, url_check
 from kestrel.shield.engine import InvalidTarget, Shield, detect_kind, flatten_etherscan_source
 from kestrel.shield.models import CheckStatus, Report, Severity, TargetKind, Verdict
 from kestrel.shield.sources import (
@@ -407,3 +407,37 @@ async def test_domain_age_tells_an_unregistered_domain_from_an_unknown_registry(
         await ages.registered("gone.com")
     with pytest.raises(SourceUnavailable, match="doesn't publish"):
         await ages.registered("site.zz")
+
+
+# --- The trained link model ---
+
+
+@pytest.mark.parametrize("link", ["season-hyperfoundation.xyz", "login-fo.icu", "stakings-kinetiq.xyz"])
+def test_model_warns_about_scams_the_rules_miss(link: str) -> None:
+    parsed = url_check.parse(link)
+    assert parsed is not None
+    assert not any(f.severity in (Severity.CAUTION, Severity.DANGER) for f in url_check.offline_findings(parsed))
+    found = link_model.finding(parsed)
+    assert found is not None and found.severity is Severity.CAUTION
+
+
+@pytest.mark.parametrize("link", [*S.LEGIT_LINKS, "wikipedia.org", "nytimes.com", "mantle.xyz", "l2beat.com"])
+def test_model_leaves_real_sites_alone(link: str) -> None:
+    parsed = url_check.parse(link)
+    assert parsed is not None and link_model.finding(parsed) is None
+
+
+@pytest.mark.parametrize("link", ["claim.uniswap.org", "bit.ly/x", "http://10.0.0.1/claim", "http://[::1]/", "localhost:3000"])
+def test_model_skips_addresses_that_say_nothing_about_the_owner(link: str) -> None:
+    parsed = url_check.parse(link)
+    assert parsed is not None and link_model.score(parsed) is None
+
+
+@respx.mock
+async def test_model_alone_is_a_caution_never_dont_sign(shield: Shield) -> None:
+    mock_link_sources(["other.net"], {"blacklist": ["other.net"]})
+    respx.get(f"{GOPLUS_BASE}/v1/phishing_site").mock(return_value=ok({"phishing_site": 0}))
+    report = await shield.check("season-hyperfoundation.xyz")
+    assert report.verdict is Verdict.CAUTION
+    assert [f.code for f in report.findings] == ["url.model"]
+    assert any(c.name == link_model.NAME and c.ran and c.local for c in report.checks)

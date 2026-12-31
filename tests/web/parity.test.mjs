@@ -11,6 +11,8 @@ import {
   checkLink,
   hasOwnRegistration,
   impersonatedBrand,
+  modelFinding,
+  modelScore,
   offlineFindings,
   officialBrand,
   parse,
@@ -32,6 +34,9 @@ for (const c of cases) {
     assert.equal(impersonatedBrand(p), c.imitates, "imitated brand");
     assert.equal(hasOwnRegistration(p), c.own_registration, "own registration");
     assert.deepEqual(offlineFindings(p).map((f) => [f.code, f.severity, f.title, f.detail]), c.findings, "findings");
+    assert.equal(modelScore(p), c.model_score, "model score");
+    const likeness = modelFinding(p);
+    assert.deepEqual(likeness && [likeness.code, likeness.severity, likeness.title, likeness.detail], c.model_finding, "model finding");
   });
 }
 
@@ -71,7 +76,7 @@ test("full check: a listed domain", async () => {
   const fetchImpl = web({ ...clean, scamsniffer: ["evil-claim.com"], phishing_site: { code: 1, result: { phishing_site: 1 } } });
   const r = await checkLink("https://evil-claim.com", { fetchImpl, now: NOW });
   assert.equal(r.verdict, "danger");
-  assert.deepEqual(r.findings.map((f) => f.code).sort(), ["url.bait_words", "url.blacklisted", "url.goplus_phishing"]);
+  assert.deepEqual(r.findings.map((f) => f.code).sort(), ["url.bait_words", "url.blacklisted", "url.goplus_phishing", "url.model"]);
   assert.ok(r.checks.every((c) => c.ran));
 });
 
@@ -98,8 +103,8 @@ test("full check: with every source down it says so, never an all-clear", async 
   const fetchImpl = web({});
   const r = await checkLink("https://example-site.com", { fetchImpl });
   assert.equal(r.verdict, "unknown");
-  assert.deepEqual(r.checks.map((c) => c.ran), [true, false, false, false, false]);
-  assert.match(r.checks[1].note, /No answer/);
+  assert.deepEqual(r.checks.map((c) => c.ran), [true, true, false, false, false, false]);
+  assert.match(r.checks[2].note, /No answer/);
   assert.equal((await checkLink("uniswap-airdrop-claim.com", { fetchImpl })).verdict, "danger");
 });
 

@@ -1,9 +1,10 @@
 // Kestrel's link checks, running entirely in the browser.
 //
-// A line-for-line port of src/kestrel/shield/url_check.py. The rule tables come from
-// rules.js, which tools/export_web_rules.py generates from the Python code, and
+// A line-for-line port of src/kestrel/shield/url_check.py and link_model.py. The tables come
+// from rules.js and model.js, which tools/export_web_rules.py generates from the Python code, and
 // tests/web/parity.test.mjs checks both give the same findings for every test link.
 
+import { MODEL } from "./model.js";
 import { RULES } from "./rules.js";
 import { day, explain, looksLikeRequest, short } from "./signing.js";
 
@@ -316,6 +317,81 @@ export function offlineFindings(parsed) {
   return out;
 }
 
+// The trained model from src/kestrel/shield/link_model.py: how much an address is written
+// like reported scam ones. It only ever adds a caution.
+function fnv1a(text) {
+  let value = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
+  return value >>> 0;
+}
+
+function modelFeatures(parsed) {
+  const host = parsed.asciiHost.replace(/^www\./, "");
+  const ending = freeHost(parsed) ?? host.slice(host.lastIndexOf(".") + 1);
+  const name = host.slice(0, Math.max(host.length - ending.length - 1, 0));
+  if (!name) return null;
+  const count = (pattern) => (name.match(pattern) ?? []).length;
+  const digits = count(/[0-9]/g);
+  const hyphens = count(/-/g);
+  const run = Math.max(0, ...(name.match(/[bcdfghjklmnpqrstvwxz]+/g) ?? []).map((m) => m.length));
+  const plain = name.replace(/[0-9]/g, "0");
+  const words = plain.split(/[-_.]/).filter(Boolean);
+  const length = Math.min(name.length, 40);
+  const shape = [
+    `e:${ending}`,
+    `l:${Math.floor(length / 2)}`,
+    `h:${Math.min(hyphens, 5)}`,
+    `d:${Math.min(digits, 8)}`,
+    `n:${Math.min(count(/\./g), 4)}`,
+    `c:${Math.min(run, 8)}`,
+    `ed:${ending}:${Math.min(digits, 3)}`,
+    `eh:${ending}:${Math.min(hyphens, 3)}`,
+    `ld:${Math.floor(length / 4)}:${Math.min(digits, 4)}`,
+    `k:${Math.min(words.length, 6)}`,
+  ];
+  const pieces = new Set(words.map((w) => `w:${w}`));
+  for (let i = 1; i < words.length; i++) pieces.add(`b:${words[i - 1]}-${words[i]}`);
+  const marked = `^${plain}$`;
+  for (const size of [3, 4, 5]) {
+    for (let i = 0; i + size <= marked.length; i++) pieces.add(marked.slice(i, i + size));
+  }
+  return [shape, pieces];
+}
+
+let modelWeights;
+
+export function modelScore(parsed) {
+  if (
+    officialBrand(parsed.host) ||
+    MULTI_BRAND_SITES.has(parsed.registrable) ||
+    SHORTENERS.has(parsed.registrable) ||
+    MODEL.KNOWN_REAL.includes(parsed.registrable) ||
+    !parsed.host.includes(".") ||
+    parsed.host.includes(":") ||
+    /^[\d.]+$/.test(parsed.host)
+  ) {
+    return null;
+  }
+  const found = modelFeatures(parsed);
+  if (!found) return null;
+  modelWeights ??= Int8Array.from(atob(MODEL.WEIGHTS), (c) => c.charCodeAt(0));
+  const total = (names) => names.reduce((sum, n) => sum + modelWeights[fnv1a(n) & (modelWeights.length - 1)], 0);
+  const [shape, pieces] = found;
+  return MODEL.BIAS + total(shape) + total([...pieces]) / Math.sqrt(pieces.size);
+}
+
+export function modelFinding(parsed) {
+  const score = modelScore(parsed);
+  if (score === null || score <= MODEL.THRESHOLD) return null;
+  return finding(
+    "url.model",
+    "caution",
+    "The address is written like known scam sites",
+    "Kestrel's trained model compared it with hundreds of thousands of reported scam addresses. It only reads the address, not the page, and it's sometimes wrong about real sites, so make sure you know who runs this one.",
+    MODEL.NAME,
+  );
+}
+
 export function blacklistFinding(parsed, blacklist, name = "ScamSniffer") {
   // Lists sometimes hold a whole shortener because of one bad link.
   if (officialBrand(parsed.host) || SHORTENERS.has(parsed.registrable)) return null;
@@ -502,6 +578,8 @@ export async function checkLink(raw, { fetchImpl = defaultFetch, timeoutMs = 150
 
   offlineFindings(parsed).forEach(add);
   report.checks.push({ name: "Lookalike and bait-word rules", ran: true, note: "", local: true });
+  add(modelFinding(parsed));
+  report.checks.push({ name: MODEL.NAME, ran: true, note: "", local: true });
 
   const limit = (p) => withTimeout(p, timeoutMs);
   const [sniffer, metamask, site, age] = await Promise.allSettled([

@@ -13,16 +13,32 @@ It never asks for a seed phrase or private key. Anything that does is a scam.
 
 | You paste | Kestrel checks |
 | --- | --- |
-| A link | Lookalike domains (including swapped letters and look-alike Unicode characters), airdrop and claim bait words, wallet pages on free hosting, link shorteners, raw IP addresses, domains registered in the last 60 days, the [ScamSniffer](https://github.com/scamsniffer/scam-database) and [MetaMask](https://github.com/MetaMask/eth-phishing-detect) phishing lists, and the GoPlus phishing-site database |
+| A link | Lookalike domains (including swapped letters and look-alike Unicode characters), airdrop and claim bait words, wallet pages on free hosting, link shorteners, raw IP addresses, domains registered in the last 60 days, a small trained model that spots addresses written like known scams, the [ScamSniffer](https://github.com/scamsniffer/scam-database) and [MetaMask](https://github.com/MetaMask/eth-phishing-detect) phishing lists, and the GoPlus phishing-site database |
 | A signing request | What a signature or transaction would do, read on your computer: unlimited or never-ending approvals, permits, NFTs offered for nothing, fake claims that send your coins away, wallet takeovers, and sign-in messages for the wrong site. The addresses that would gain something are then checked with GoPlus |
 | A token or contract address | Honeypots, sell taxes, owner powers (minting, pausing, blacklisting, changing balances), fake copies of real tokens, airdrop-scam tokens, and addresses tied to theft. With an Etherscan key, it also scans the verified source |
 | A Solana token | Freeze and mint powers, transfer fees and hooks, and how much a few wallets hold |
 | Contract source code | Fake claim functions that pull your tokens or ETH, `setApprovalForAll` in claims, signature permits, `tx.origin` checks, `delegatecall`, self-destruct, upgradeability, owner-controlled fees and blocklists |
 | Your wallet address (Approvals tab) | Every token approval you've granted, riskiest first, with a link to revoke them |
 
-The verdict comes from fixed rules, not an AI's opinion: any danger finding means
-**Don't sign**, any caution finding means **Read before signing**, and if no check could
+**Don't sign** always comes from fixed rules and scam databases, never from an AI's
+opinion. The trained model runs on your computer, reads only the address, and can only
+add a caution. Any caution finding means **Read before signing**, and if no check could
 run the answer is **Couldn't check**, never a false all-clear.
+
+### How the link model was trained
+
+It learned from 330,874 scam addresses listed before August 2026 and 280,789 real ones,
+then was tested on addresses it had never seen. The lists are used for training but aren't
+included in Kestrel. These figures leave out the scam lists and GoPlus, which run as well.
+
+| Any warning on | Fixed rules | Rules and model |
+| --- | --- | --- |
+| 10,803 scam addresses first listed from October 2026 | 45.2% | 63.3% |
+| 2,579 real crypto sites | 1.5% | 2.1% |
+| 20,000 other real sites | 0.3% | 0.6% |
+
+`pip install -e ".[train]"` and `python tools/train_link_model.py` repeat this with
+today's lists, so the figures will move a little.
 
 ## Paper Desk
 

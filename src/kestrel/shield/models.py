@@ -56,7 +56,7 @@ class CheckStatus(BaseModel):
     name: str
     ran: bool
     note: str = ""
-    local: bool = Field(default=False, description="Runs from fixed rules on this computer, without asking a database.")
+    local: bool = Field(default=False, description="Runs on this computer, without asking a database.")
 
 
 class Report(BaseModel):
